@@ -1,0 +1,492 @@
+"use strict";
+
+const IMG = "https://image.tmdb.org/t/p/";
+const PAGE = 60;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+// ---------- storage (safe)
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("mge." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("mge." + k, JSON.stringify(v)); } catch {} },
+};
+
+// ---------- interface language
+let UI = store.get("uiLang", "he") === "en" ? "en" : "he";
+
+const T = {
+  he: {
+    langBtn: "EN", langBtnTitle: "Switch to English",
+    searchPh: "חיפוש לפי שם, במאי או שחקן", filters: "מסננים",
+    notInMine: (c) => `לא זמין ב${c}`, addedWeek: "נוסף השבוע", addedMonth: "נוסף החודש", leftRecently: "ירד לאחרונה",
+    unwatchedChip: "לא נצפו", watchlist: "רשימת הצפייה", myCountry: "המדינה שלי", availability: "זמינות",
+    availableIn: "זמין לצפייה ב־", anyCountry: "כל מדינה", addedToCatalogue: "נוסף לקטלוג", anyTime: "בכל זמן",
+    lastWeek: "בשבוע האחרון", lastMonth: "בחודש האחרון", removed60: "ירד מהקטלוג ב־60 הימים האחרונים",
+    theFilm: "הסרט", prodCountry: "מדינת הפקה", all: "הכול", historic: "כולל ישויות היסטוריות (ברה״מ, יוגוסלביה…)",
+    origLang: "שפת מקור", genre: "ז׳אנר", director: "במאי", directorPh: "שם הבמאי", actor: "שחקן או שחקנית", actorPh: "שם",
+    yearFrom: "משנת", yearTo: "עד שנת", rtMin: "אורך מינ׳ (דק׳)", rtMax: "אורך מקס׳", imdbMin: "IMDb מינימום", tmdbMin: "TMDB מינימום",
+    ours: "שלנו", onlyUnwatched: "רק סרטים שלא נצפו", onlyWatchlist: "רק מרשימת הצפייה",
+    lbImport: "ייבוא היסטוריית צפייה מ־Letterboxd (watched.csv)", reset: "ניקוי כל המסננים", sort: "מיון",
+    sortAdded: "נוספו לאחרונה", sortImdb: "דירוג IMDb", sortTmdb: "דירוג TMDB", sortYearDesc: "שנה (חדש לישן)",
+    sortYearAsc: "שנה (ישן לחדש)", sortCountries: "מספר מדינות זמינות", sortTitle: "שם",
+    empty: "לא נמצאו סרטים שמתאימים לחיפוש.", close: "סגירה",
+    films: (n) => `${n} סרטים`, showN: (n) => `הצגת ${n} סרטים`,
+    meta: (n, r, d) => `${n} סרטים ב־${r} מדינות · עודכן ${d}`, loading: "טוען קטלוג…",
+    noData: "לא נמצא קובץ נתונים. ההרצה היומית הראשונה עוד לא הסתיימה.",
+    noRun: "עוד אין נתונים: הריצו את ה־workflow בלשונית Actions ב־GitHub.",
+    isNew: "חדש", gone: (d) => `ירד ${d}`, seen: "נצפה", countries: (n) => (n === 1 ? "מדינה אחת" : `${n} מדינות`), min: "דק׳",
+    synLoading: "טוען תקציר…", noSyn: "אין תקציר.", dirBy: "בימוי", cast: "שחקנים", prodCountries: "מדינות הפקה",
+    languages: "שפות", genreL: "ז׳אנר", availInN: (n) => `זמין לצפייה ב־${n} מדינות`, notNow: "לא זמין כרגע באף מדינה",
+    leftTitle: "ירד לאחרונה מהקטלוג", newTag: " · חדש", addedOn: (d) => `נוסף ב־${d}`, leftOn: (d) => `ירד ב־${d}`,
+    searchMubi: "לחיפוש במובי", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
+    inWl: "✓ ברשימת הצפייה", shareWa: "שיתוף בווטסאפ", copyLink: "העתקת קישור", copied: "✓ הקישור הועתק",
+    shareAvail: (n) => `זמין במובי ב־${n} מדינות`, lbBad: "הקובץ לא נראה כמו ייצוא של Letterboxd.",
+    lbDone: (n, m) => `${n} סרטים בקובץ · ${m} סומנו כנצפו בקטלוג.`, noDialogue: "ללא דיאלוג",
+    credits: `נתוני זמינות: <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a> (דרך TMDB).
+      מידע על הסרטים וכרזות: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+      This product uses the TMDB API but is not endorsed or certified by TMDB.
+      דירוגי IMDb: <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb Non-Commercial Datasets</a>, לשימוש אישי.
+      אתר אישי, לא קשור ל־MUBI.`,
+  },
+  en: {
+    langBtn: "עב", langBtnTitle: "מעבר לעברית",
+    searchPh: "Search by title, director or actor", filters: "Filters",
+    notInMine: (c) => `Not available in ${c}`, addedWeek: "Added this week", addedMonth: "Added this month", leftRecently: "Recently left",
+    unwatchedChip: "Not watched", watchlist: "Watchlist", myCountry: "My country", availability: "Availability",
+    availableIn: "Available to watch in", anyCountry: "Any country", addedToCatalogue: "Added to catalogue", anyTime: "Any time",
+    lastWeek: "In the last week", lastMonth: "In the last month", removed60: "Left the catalogue in the last 60 days",
+    theFilm: "The film", prodCountry: "Production country", all: "All", historic: "Include historical states (USSR, Yugoslavia…)",
+    origLang: "Original language", genre: "Genre", director: "Director", directorPh: "Director's name", actor: "Actor", actorPh: "Name",
+    yearFrom: "From year", yearTo: "To year", rtMin: "Min length (min)", rtMax: "Max length", imdbMin: "Min IMDb", tmdbMin: "Min TMDB",
+    ours: "Ours", onlyUnwatched: "Only films we haven't watched", onlyWatchlist: "Only our watchlist",
+    lbImport: "Import watch history from Letterboxd (watched.csv)", reset: "Clear all filters", sort: "Sort",
+    sortAdded: "Recently added", sortImdb: "IMDb rating", sortTmdb: "TMDB rating", sortYearDesc: "Year (newest first)",
+    sortYearAsc: "Year (oldest first)", sortCountries: "Number of countries", sortTitle: "Title",
+    empty: "No films match your search.", close: "Close",
+    films: (n) => `${n} films`, showN: (n) => `Show ${n} films`,
+    meta: (n, r, d) => `${n} films in ${r} countries · updated ${d}`, loading: "Loading catalogue…",
+    noData: "No data file yet. The first daily run hasn't finished.",
+    noRun: "No data yet: run the workflow from the Actions tab on GitHub.",
+    isNew: "New", gone: (d) => `Left ${d}`, seen: "Watched", countries: (n) => (n === 1 ? "1 country" : `${n} countries`), min: "min",
+    synLoading: "Loading synopsis…", noSyn: "No synopsis.", dirBy: "Director", cast: "Cast", prodCountries: "Produced in",
+    languages: "Languages", genreL: "Genre", availInN: (n) => `Available in ${n} ${n === 1 ? "country" : "countries"}`,
+    notNow: "Not currently available anywhere", leftTitle: "Recently left the catalogue", newTag: " · new",
+    addedOn: (d) => `Added ${d}`, leftOn: (d) => `Left ${d}`,
+    searchMubi: "Search on MUBI", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
+    inWl: "✓ On watchlist", shareWa: "Share on WhatsApp", copyLink: "Copy link", copied: "✓ Link copied",
+    shareAvail: (n) => `On MUBI in ${n} ${n === 1 ? "country" : "countries"}`, lbBad: "This doesn't look like a Letterboxd export.",
+    lbDone: (n, m) => `${n} films in file · ${m} marked as watched in the catalogue.`, noDialogue: "No dialogue",
+    credits: `Availability data: <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a> (via TMDB).
+      Film information and posters: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+      This product uses the TMDB API but is not endorsed or certified by TMDB.
+      IMDb ratings: <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb Non-Commercial Datasets</a>, personal use.
+      A personal site, not affiliated with MUBI.`,
+  },
+};
+const t = (k, ...a) => { const v = T[UI][k]; return typeof v === "function" ? v(...a) : v; };
+const LOCALE = () => (UI === "he" ? "he-IL" : "en-GB");
+const num = (n) => n.toLocaleString(LOCALE());
+
+// ---------- names
+let regionNames, langNames;
+function makeNameFormatters() {
+  regionNames = new Intl.DisplayNames([UI], { type: "region" });
+  langNames = new Intl.DisplayNames([UI], { type: "language" });
+}
+makeNameFormatters();
+const HISTORIC = {
+  he: { SU: "ברית המועצות", DD: "מזרח גרמניה", XG: "מזרח גרמניה", YU: "יוגוסלביה", CS: "צ׳כוסלובקיה", XC: "צ׳כוסלובקיה",
+    BU: "בורמה", ZR: "זאיר", AN: "האנטילים ההולנדיים", XK: "קוסובו" },
+  en: { SU: "Soviet Union", DD: "East Germany", XG: "East Germany", YU: "Yugoslavia", CS: "Czechoslovakia", XC: "Czechoslovakia",
+    BU: "Burma", ZR: "Zaire", AN: "Netherlands Antilles", XK: "Kosovo" },
+};
+// predecessors to include when filtering by a modern production country
+const PREDECESSORS = { RU: ["SU"], UA: ["SU"], GE: ["SU"], AM: ["SU"], AZ: ["SU"], BY: ["SU"], KZ: ["SU"], LT: ["SU"], LV: ["SU"],
+  EE: ["SU"], UZ: ["SU"], KG: ["SU"], TJ: ["SU"], TM: ["SU"], MD: ["SU"], DE: ["DD", "XG"], RS: ["YU"], HR: ["YU"], SI: ["YU"],
+  BA: ["YU"], MK: ["YU"], ME: ["YU"], CZ: ["CS", "XC"], SK: ["CS", "XC"], MM: ["BU"], CD: ["ZR"] };
+const GENRES_HE = { Action: "אקשן", Adventure: "הרפתקאות", Animation: "אנימציה", Comedy: "קומדיה", Crime: "פשע",
+  Documentary: "תיעודי", Drama: "דרמה", Family: "משפחה", Fantasy: "פנטזיה", History: "היסטוריה", Horror: "אימה",
+  Music: "מוזיקה", Mystery: "מסתורין", Romance: "רומנטיקה", "Science Fiction": "מדע בדיוני", "TV Movie": "סרט טלוויזיה",
+  Thriller: "מותחן", War: "מלחמה", Western: "מערבון" };
+const country = (c) => { if (HISTORIC[UI][c]) return HISTORIC[UI][c]; try { return regionNames.of(c); } catch { return c; } };
+const language = (l) => { if (l === "xx") return t("noDialogue"); try { const n = langNames.of(l); return n === l ? l : n; } catch { return l; } };
+const genre = (g) => (UI === "he" ? GENRES_HE[g] || g : g);
+const titleOf = (f) => (UI === "he" ? f.ht || f.t : f.t);
+
+const watched = new Set(store.get("watched", []));
+const watchlist = new Set(store.get("watchlist", []));
+
+// ---------- state
+const DEFAULTS = { q: "", availIn: "", notInMine: false, added: "", removed: false, prodCountry: "", historic: true, lang: "",
+  genre: "", director: "", actor: "", yearFrom: "", yearTo: "", rtMin: "", rtMax: "", imdbMin: "", tmdbMin: "",
+  unwatched: false, watchlistOnly: false, sort: "added" };
+let S = { ...DEFAULTS };
+let mine = store.get("myCountry", "DK");
+let DATA = null, FILMS = [], REGIONS = [], results = [], shown = 0, overviews = null, openFilm = null;
+
+const daysAgo = (n) => { const d = new Date(DATA.data_date + "T12:00:00"); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// a film is "new" in a country only after that country's first collected day
+function newestAdd(f, cc) {
+  const base = DATA.region_baseline || {};
+  let best = "";
+  for (const [c, d] of Object.entries(f.av)) {
+    if (cc && c !== cc) continue;
+    if (d > (base[c] || "") && d > best) best = d;
+  }
+  return best;
+}
+function lastRemoval(f, cc) {
+  let best = "";
+  for (const [c, d] of Object.entries(f.rm)) { if (cc && c !== cc) continue; if (d > best) best = d; }
+  return best;
+}
+
+// ---------- static text
+function applyStatic() {
+  document.documentElement.lang = UI;
+  document.documentElement.dir = UI === "he" ? "rtl" : "ltr";
+  $$("[data-i18n]").forEach((el) => {
+    const k = el.dataset.i18n;
+    el.textContent = k === "notInMine" ? t(k, country(mine)) : t(k);
+  });
+  $$("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+  $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  $("#filters").setAttribute("aria-label", t("filters"));
+  $("#langToggle").textContent = t("langBtn");
+  $("#langToggle").title = t("langBtnTitle");
+  $("#credits").innerHTML = t("credits");
+  if (DATA && FILMS.length) {
+    const live = FILMS.filter((f) => f._n > 0).length;
+    $("#meta").textContent = t("meta", num(live), REGIONS.length, fmtDate(DATA.data_date));
+  }
+}
+
+function setLang(l) {
+  UI = l;
+  store.set("uiLang", l);
+  makeNameFormatters();
+  applyStatic();
+  if (!FILMS.length) return;
+  buildOptions();
+  syncControls();
+  run(false);
+  if (openFilm && $("#detail").open) renderDetail(openFilm);
+}
+
+// ---------- boot
+applyStatic();
+$("#meta").textContent = t("loading");
+$("#langToggle").addEventListener("click", () => setLang(UI === "he" ? "en" : "he"));
+init();
+
+async function init() {
+  try {
+    const r = await fetch("data/catalog.json", { cache: "no-cache" });
+    DATA = await r.json();
+  } catch (e) {
+    $("#meta").textContent = t("noData");
+    return;
+  }
+  if (!DATA.films.length) { $("#meta").textContent = t("noRun"); return; }
+  FILMS = DATA.films.map((f) => ({ ...f, _s: norm([f.t, f.ot, f.ht, ...(f.d || []), ...(f.c || [])].join(" | ")),
+    _d: norm((f.d || []).join(" | ")), _c: norm((f.c || []).join(" | ")), _n: Object.keys(f.av).length }));
+  REGIONS = DATA.regions.slice();
+  if (!REGIONS.includes(mine)) mine = REGIONS.includes("DK") ? "DK" : REGIONS[0];
+  $("#directors").innerHTML = countBy((f) => f.d).slice(0, 3000).map(([d]) => `<option value="${esc(d)}">`).join("");
+  buildOptions();
+  applyStatic();
+  const linkedFilm = +new URLSearchParams(location.hash.slice(1)).get("film");
+  readHash();
+  bind();
+  syncControls();
+  run();
+  openFromHash(linkedFilm);
+}
+
+function countBy(fn) {
+  const m = new Map();
+  for (const f of FILMS) for (const v of fn(f) || []) if (v) m.set(v, (m.get(v) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+// (re)build the dynamic dropdowns in the current language, keeping the selected values
+function buildOptions() {
+  const coll = (a, b) => a[1].localeCompare(b[1], UI);
+  const regions = REGIONS.map((c) => [c, country(c)]).sort(coll);
+  const fill = (sel, items) => {
+    const el = $(sel), v = el.value;
+    [...el.options].forEach((o) => { if (o.value !== "" || sel === "#myCountry") o.remove(); });
+    el.insertAdjacentHTML("beforeend", items.map(([val, txt]) => `<option value="${esc(val)}">${esc(txt)}</option>`).join(""));
+    el.value = v;
+  };
+  fill("#myCountry", regions);
+  fill("#availIn", regions);
+  fill("#prodCountry", countBy((f) => f.pc).map(([c, n]) => [c, `${country(c)} (${n})`]).sort(coll));
+  fill("#lang", countBy((f) => [f.ol]).map(([c, n]) => [c, `${language(c)} (${n})`]).sort(coll));
+  fill("#genre", countBy((f) => f.g).map(([c, n]) => [c, `${genre(c)} (${n})`]).sort(coll));
+}
+
+// ---------- events
+function bind() {
+  for (const k of Object.keys(DEFAULTS)) {
+    const el = document.getElementById(k);
+    if (!el) continue;
+    const ev = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input";
+    el.addEventListener(ev, debounce(() => { S[k] = el.type === "checkbox" ? el.checked : el.value.trim(); run(); }, el.type === "text" || el.type === "search" ? 180 : 0));
+  }
+  $("#myCountry").addEventListener("change", (e) => { mine = e.target.value; store.set("myCountry", mine); applyStatic(); syncControls(); run(); });
+  $$("[data-quick]").forEach((b) => b.addEventListener("click", () => {
+    const q = b.dataset.quick;
+    if (q === "added7" || q === "added30") { const v = q === "added7" ? "7" : "30"; S.added = S.added === v ? "" : v; if (S.added) S.sort = "added"; }
+    else S[q] = !S[q];
+    syncControls(); run();
+  }));
+  $("#reset").addEventListener("click", () => { S = { ...DEFAULTS }; syncControls(); run(); });
+  $("#toggleFilters").addEventListener("click", () => {
+    const open = $("#filters").classList.toggle("open");
+    $("#toggleFilters").setAttribute("aria-expanded", open);
+  });
+  $("#closeFilters").addEventListener("click", () => { $("#filters").classList.remove("open"); $("#toggleFilters").setAttribute("aria-expanded", false); });
+  document.addEventListener("click", (e) => {
+    const panel = $("#filters");
+    if (panel.classList.contains("open") && !panel.contains(e.target) && e.target.id !== "toggleFilters") panel.classList.remove("open");
+  });
+  $("#grid").addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openDetail(+c.dataset.id); });
+  $("#detail").addEventListener("click", (e) => { if (e.target.matches("[data-close]") || e.target === $("#detail")) $("#detail").close(); });
+  $("#lbImport").addEventListener("change", importLetterboxd);
+  new IntersectionObserver((en) => { if (en[0].isIntersecting) renderMore(); }, { rootMargin: "800px" }).observe($("#sentinel"));
+  window.addEventListener("hashchange", () => {
+    if (new URLSearchParams(location.hash.slice(1)).has("film")) { openFromHash(); return; }
+    readHash(); syncControls(); run(false);
+  });
+}
+
+function syncControls() {
+  for (const [k, v] of Object.entries(S)) {
+    const el = document.getElementById(k);
+    if (!el) continue;
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+  }
+  $("#myCountry").value = mine;
+  const quickOn = { notInMine: S.notInMine, added7: S.added === "7", added30: S.added === "30", removed: S.removed,
+    unwatched: S.unwatched, watchlistOnly: S.watchlistOnly };
+  $$("[data-quick]").forEach((b) => b.classList.toggle("on", !!quickOn[b.dataset.quick]));
+}
+
+// ---------- filtering
+function run(writeHash = true) {
+  const q = norm(S.q), dq = norm(S.director), aq = norm(S.actor);
+  const cc = S.availIn;
+  const prod = S.prodCountry ? new Set([S.prodCountry, ...(S.historic ? PREDECESSORS[S.prodCountry] || [] : [])]) : null;
+  const yf = +S.yearFrom || 0, yt = +S.yearTo || 9999, rmin = +S.rtMin || 0, rmax = +S.rtMax || 9999;
+  const imin = +S.imdbMin || 0, tmin = +S.tmdbMin || 0;
+  const since = S.added ? daysAgo(+S.added) : "";
+  const removedSince = daysAgo(60);
+
+  results = FILMS.filter((f) => {
+    if (S.removed) { const r = lastRemoval(f, cc); if (!r || r < removedSince) return false; }
+    else {
+      if (!f._n) return false;
+      if (cc && !f.av[cc]) return false;
+    }
+    if (S.notInMine && f.av[mine]) return false;
+    if (since) { const a = newestAdd(f, cc); if (!a || a < since) return false; }
+    if (q && !f._s.includes(q)) return false;
+    if (dq && !f._d.includes(dq)) return false;
+    if (aq && !f._c.includes(aq)) return false;
+    if (prod && !(f.pc || []).some((c) => prod.has(c))) return false;
+    if (S.lang && f.ol !== S.lang) return false;
+    if (S.genre && !(f.g || []).includes(S.genre)) return false;
+    if ((yf > 0 || yt < 9999) && (!f.y || f.y < yf || f.y > yt)) return false;
+    if ((rmin > 0 || rmax < 9999) && (!f.rt || f.rt < rmin || f.rt > rmax)) return false;
+    if (imin && !(f.ir >= imin)) return false;
+    if (tmin && !(f.tr >= tmin)) return false;
+    if (S.unwatched && watched.has(f.id)) return false;
+    if (S.watchlistOnly && !watchlist.has(f.id)) return false;
+    return true;
+  });
+
+  const by = {
+    added: (f) => (S.removed ? lastRemoval(f, cc) : newestAdd(f, cc)) || "0",
+    imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
+    countries: (f) => f._n,
+  };
+  if (S.sort === "title") results.sort((a, b) => titleOf(a).localeCompare(titleOf(b), UI));
+  else { const key = by[S.sort] || by.added; results.sort((a, b) => { const x = key(a), y = key(b); return x < y ? 1 : x > y ? -1 : (b.ir ?? 0) - (a.ir ?? 0); }); }
+
+  $("#count").textContent = t("films", num(results.length));
+  $("#closeFilters").textContent = t("showN", num(results.length));
+  $("#empty").hidden = results.length > 0;
+  $("#grid").innerHTML = "";
+  shown = 0;
+  renderMore();
+  if (writeHash) writeHashState();
+}
+
+function renderMore() {
+  if (!DATA || shown >= results.length) return;
+  const cc = S.availIn;
+  const recent = daysAgo(30);
+  const html = results.slice(shown, shown + PAGE).map((f) => {
+    const add = newestAdd(f, cc), rm = S.removed ? lastRemoval(f, cc) : "";
+    const flag = rm ? `<span class="badge gone">${esc(t("gone", fmtShort(rm)))}</span>` : add && add >= recent ? `<span class="badge new">${t("isNew")}</span>` : `<span></span>`;
+    const info = watched.has(f.id) ? `<span class="badge seen">${t("seen")}</span>` : f._n ? `<span class="badge">${esc(t("countries", f._n))}</span>` : "";
+    return `<button class="card" data-id="${f.id}">
+      <div class="poster">${f.p ? `<img loading="lazy" src="${IMG}w342${f.p}" alt="">` : `<div class="ph">${esc(f.ot || f.t)}</div>`}
+        <div class="badges">${info}${flag}</div></div>
+      <h3 dir="auto">${esc(titleOf(f))}</h3>
+      <div class="sub">${[f.y, (f.d || [])[0]].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="rate">${f.ir ? `<span>IMDb <b>${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b>${f.tr.toFixed(1)}</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
+    </button>`;
+  }).join("");
+  $("#grid").insertAdjacentHTML("beforeend", html);
+  shown += PAGE;
+}
+
+// ---------- detail
+async function openDetail(id) {
+  const f = FILMS.find((x) => x.id === id);
+  if (!f) return;
+  openFilm = f;
+  renderDetail(f);
+  $("#detail").showModal();
+  if (!overviews) {
+    try { overviews = await (await fetch("data/overviews.json", { cache: "no-cache" })).json(); } catch { overviews = {}; }
+    if ($("#detail").open) renderDetail(openFilm);
+  }
+}
+
+function renderDetail(f) {
+  const ov = overviews ? overviews[f.id] || {} : null;
+  const text = ov == null ? t("synLoading") : (UI === "he" ? ov.he || ov.en : ov.en || ov.he) || t("noSyn");
+  const recent = daysAgo(30);
+  const coll = (a, b) => country(a).localeCompare(country(b), UI);
+  const av = Object.entries(f.av).sort((a, b) => (a[0] === mine ? -1 : b[0] === mine ? 1 : coll(a[0], b[0])));
+  const avTags = av.map(([c, d]) => {
+    const isNew = d > ((DATA.region_baseline || {})[c] || "") && d >= recent;
+    return `<span class="tag ${c === mine ? "mine" : ""} ${isNew ? "new" : ""}" title="${isNew ? esc(t("addedOn", fmtDate(d))) : ""}">${esc(country(c))}${isNew ? t("newTag") : ""}</span>`;
+  }).join("");
+  const rmTags = Object.entries(f.rm).map(([c, d]) => `<span class="tag gone" title="${esc(t("leftOn", fmtDate(d)))}">${esc(country(c))}</span>`).join("");
+  const title = titleOf(f);
+  const others = UI === "he" ? [f.ht ? f.t : null, f.ot !== f.t ? f.ot : null] : [f.ot !== f.t ? f.ot : null];
+  const origLine = others.filter(Boolean).join(" / ");
+  const langs = [...new Set([f.ol, ...(f.l || [])])].filter(Boolean).map(language);
+  const q = encodeURIComponent(f.ot || f.t);
+  $("#detailBody").innerHTML = `<div class="d">
+    <div><div class="poster">${f.p ? `<img src="${IMG}w500${f.p}" alt="">` : `<div class="ph">${esc(f.ot || f.t)}</div>`}</div></div>
+    <div>
+      <h2 dir="auto">${esc(title)}</h2>
+      ${origLine ? `<p class="orig" dir="auto">${esc(origLine)}</p>` : ""}
+      <div class="facts">
+        ${f.y ? `<span><b>${f.y}</b></span>` : ""}${f.rt ? `<span><b>${f.rt}</b> ${t("min")}</span>` : ""}
+        ${f.ir ? `<span>IMDb <b>${f.ir.toFixed(1)}</b> (${num(f.iv || 0)})</span>` : ""}
+        ${f.tr ? `<span>TMDB <b>${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
+      </div>
+      <p class="ov" dir="auto">${esc(text)}</p>
+      <dl>
+        ${f.d?.length ? `<dt>${t("dirBy")}</dt><dd>${f.d.map(esc).join(", ")}</dd>` : ""}
+        ${f.c?.length ? `<dt>${t("cast")}</dt><dd>${f.c.slice(0, 8).map(esc).join(", ")}</dd>` : ""}
+        ${f.pc?.length ? `<dt>${t("prodCountries")}</dt><dd>${f.pc.map(country).map(esc).join(", ")}</dd>` : ""}
+        ${langs.length ? `<dt>${t("languages")}</dt><dd>${langs.map(esc).join(", ")}</dd>` : ""}
+        ${f.g?.length ? `<dt>${t("genreL")}</dt><dd>${f.g.map(genre).map(esc).join(", ")}</dd>` : ""}
+      </dl>
+      ${av.length ? `<div class="section-title">${t("availInN", av.length)}</div><div class="tags">${avTags}</div>` : `<div class="section-title">${t("notNow")}</div>`}
+      ${rmTags ? `<div class="section-title">${t("leftTitle")}</div><div class="tags">${rmTags}</div>` : ""}
+      <div class="actions">
+        <a class="btn primary" href="https://mubi.com/search/films?query=${q}" target="_blank" rel="noopener">${t("searchMubi")}</a>
+        <button class="btn ${watched.has(f.id) ? "on" : ""}" data-toggle="watched">${watched.has(f.id) ? t("watchedOn") : t("markWatched")}</button>
+        <button class="btn ${watchlist.has(f.id) ? "on" : ""}" data-toggle="watchlist">${watchlist.has(f.id) ? t("inWl") : t("addWl")}</button>
+        <a class="btn" href="https://www.themoviedb.org/movie/${f.id}" target="_blank" rel="noopener">TMDB</a>
+        ${f.im ? `<a class="btn" href="https://www.imdb.com/title/${f.im}/" target="_blank" rel="noopener">IMDb</a>` : ""}
+        <a class="btn" href="https://letterboxd.com/tmdb/${f.id}/" target="_blank" rel="noopener">Letterboxd</a>
+      </div>
+      <div class="actions share">
+        <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(shareText(f))}" target="_blank" rel="noopener">${t("shareWa")}</a>
+        <button class="btn ghost" data-copy>${t("copyLink")}</button>
+      </div>
+    </div></div>`;
+  $("[data-copy]").addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(filmLink(f)); }
+    catch { const i = document.createElement("textarea"); i.value = filmLink(f); document.body.append(i); i.select(); document.execCommand("copy"); i.remove(); }
+    b.textContent = t("copied");
+    setTimeout(() => { if (b.isConnected) b.textContent = t("copyLink"); }, 2000);
+  });
+  $$("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
+    const set = b.dataset.toggle === "watched" ? watched : watchlist;
+    set.has(f.id) ? set.delete(f.id) : set.add(f.id);
+    store.set(b.dataset.toggle, [...set]);
+    renderDetail(f);
+    const keep = shown; run(false); while (shown < keep && shown < results.length) renderMore();
+  }));
+}
+
+// ---------- sharing
+const filmLink = (f) => `${location.origin}${location.pathname}#film=${f.id}`;
+function shareText(f) {
+  const head = [titleOf(f), f.y ? `(${f.y})` : ""].filter(Boolean).join(" ");
+  const dir = f.d?.length ? `${t("dirBy")}: ${f.d.join(", ")}` : "";
+  const n = Object.keys(f.av).length;
+  return [head, dir, n ? t("shareAvail", n) : "", filmLink(f)].filter(Boolean).join("\n");
+}
+function openFromHash(id = +new URLSearchParams(location.hash.slice(1)).get("film")) {
+  if (id && FILMS.some((f) => f.id === id)) openDetail(id);
+}
+
+// ---------- Letterboxd import (watched.csv / diary.csv / ratings.csv)
+function importLetterboxd(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rows = parseCSV(reader.result);
+    const head = rows.shift() || [];
+    const iName = head.indexOf("Name"), iYear = head.indexOf("Year");
+    if (iName < 0) { $("#lbStatus").textContent = t("lbBad"); return; }
+    const idx = new Map();
+    for (const f of FILMS) for (const ti of [f.t, f.ot]) if (ti) idx.set(norm(ti) + "|" + (f.y || ""), f.id);
+    let matched = 0;
+    for (const r of rows) {
+      const n = norm(r[iName]), y = +r[iYear];
+      const id = idx.get(n + "|" + (r[iYear] || "")) ?? idx.get(n + "|" + (y - 1)) ?? idx.get(n + "|" + (y + 1));
+      if (id != null && !watched.has(id)) { watched.add(id); matched++; }
+    }
+    store.set("watched", [...watched]);
+    $("#lbStatus").textContent = t("lbDone", num(rows.length), num(matched));
+    run(false);
+  };
+  reader.readAsText(file);
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c !== ""));
+}
+
+// ---------- URL hash (shareable searches)
+function writeHashState() {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(S)) if (v !== DEFAULTS[k] && v !== "") p.set(k, v === true ? "1" : v);
+  const h = p.toString();
+  if (("#" + h) !== location.hash && !(h === "" && location.hash === "")) history.replaceState(null, "", h ? "#" + h : location.pathname);
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  S = { ...DEFAULTS };
+  for (const [k, v] of p) if (k in DEFAULTS) S[k] = typeof DEFAULTS[k] === "boolean" ? v === "1" : v;
+}
+
+// ---------- utils
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function debounce(fn, ms) { if (!ms) return fn; let tm; return (...a) => { clearTimeout(tm); tm = setTimeout(() => fn(...a), ms); }; }
+function fmtDate(d) { return new Date(d + "T12:00:00").toLocaleDateString(LOCALE(), { day: "numeric", month: "long", year: "numeric" }); }
+function fmtShort(d) { return new Date(d + "T12:00:00").toLocaleDateString(LOCALE(), { day: "numeric", month: "numeric" }); }

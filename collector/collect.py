@@ -1,0 +1,427 @@
+"""MUBI Global Explorer — daily collector.
+
+1. Finds every country where TMDB/JustWatch lists MUBI as a provider.
+2. Pulls the full MUBI catalogue of each country (TMDB /discover).
+3. Updates availability periods (first seen / last seen per film × country).
+4. Enriches new films with TMDB metadata (+ Hebrew title/synopsis when available).
+5. Adds IMDb ratings from the official non-commercial dataset.
+6. Exports a compact JSON for the static website in docs/.
+
+Usage:
+    python collector/collect.py                 # full daily run
+    python collector/collect.py --scheduled     # same, but only at 06:00+ Copenhagen, once a day
+    python collector/collect.py --regions DK,IL # limit to some countries (testing)
+    python collector/collect.py --export-only   # rebuild the site JSON from data/ only
+
+Availability data: JustWatch (via TMDB). Metadata: TMDB. Ratings: IMDb non-commercial datasets.
+"""
+import argparse
+import csv
+import datetime as dt
+import gzip
+import io
+import json
+import os
+import sys
+import traceback
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tmdb import TMDB  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+SITE_DATA = ROOT / "docs" / "data"
+FILMS_FILE = DATA / "films.jsonl"
+PERIODS_FILE = DATA / "availability_periods.csv"
+LOG_FILE = DATA / "collection_log.csv"
+STATE_FILE = DATA / "state.json"
+
+IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"
+TZ = ZoneInfo("Europe/Copenhagen")
+RUN_HOUR = 6
+
+DROP_THRESHOLD = 0.70     # a country whose count falls below 70% of yesterday is "suspect": no removals recorded
+MISSES_BEFORE_REMOVAL = 2  # a film must be missing on 2 consecutive runs before it counts as removed
+METADATA_REFRESH_DAYS = 30
+MAX_REFRESH_PER_RUN = 1500
+RECENTLY_REMOVED_DAYS = 60
+WORKERS = 8
+
+PERIOD_FIELDS = ["tmdb_id", "country", "first_seen", "last_seen"]
+LOG_FIELDS = ["run_start", "run_end", "status", "regions_ok", "regions_suspect", "regions_failed",
+              "films_current", "added", "removed", "new_films", "api_calls", "message"]
+
+
+# ---------------------------------------------------------------- storage
+
+def load_state():
+    if STATE_FILE.exists():
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    return {}
+
+
+def save_state(state):
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def load_films():
+    films = {}
+    if FILMS_FILE.exists():
+        with FILMS_FILE.open(encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    film = json.loads(line)
+                    films[film["id"]] = film
+    return films
+
+
+def save_films(films):
+    with FILMS_FILE.open("w", encoding="utf-8", newline="\n") as f:
+        for fid in sorted(films):
+            f.write(json.dumps(films[fid], ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+
+
+def load_periods():
+    if not PERIODS_FILE.exists():
+        return []
+    with PERIODS_FILE.open(encoding="utf-8", newline="") as f:
+        return [{**r, "tmdb_id": int(r["tmdb_id"])} for r in csv.DictReader(f)]
+
+
+def save_periods(periods):
+    periods.sort(key=lambda r: (r["tmdb_id"], r["country"], r["first_seen"]))
+    with PERIODS_FILE.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=PERIOD_FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(periods)
+
+
+def append_log(row):
+    new = not LOG_FILE.exists()
+    with LOG_FILE.open("a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=LOG_FIELDS, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in LOG_FIELDS})
+
+
+# ---------------------------------------------------------------- collection
+
+def find_mubi(tmdb):
+    """Return (provider_ids, regions) for MUBI. Override with env MUBI_PROVIDER_IDS='11'."""
+    data = tmdb.get("/watch/providers/movie", language="en-US") or {}
+    override = os.environ.get("MUBI_PROVIDER_IDS")
+    wanted = {int(x) for x in override.split(",")} if override else None
+    ids, regions = [], set()
+    for p in data.get("results", []):
+        name = (p.get("provider_name") or "").strip().lower()
+        if (wanted and p["provider_id"] in wanted) or (not wanted and name == "mubi"):
+            ids.append(p["provider_id"])
+            regions.update((p.get("display_priorities") or {}).keys())
+    if not ids:
+        raise RuntimeError("MUBI was not found in TMDB's provider list")
+    if not regions:  # fallback: ask each region
+        all_regions = (tmdb.get("/watch/providers/regions") or {}).get("results", [])
+        for r in all_regions:
+            cc = r["iso_3166_1"]
+            res = (tmdb.get("/watch/providers/movie", watch_region=cc) or {}).get("results", [])
+            if any(p["provider_id"] in ids for p in res):
+                regions.add(cc)
+    return sorted(ids), sorted(regions)
+
+
+def fetch_region(tmdb, region, provider_ids):
+    """All TMDB ids of films on MUBI in one country. Raises on failure."""
+    ids, page, total = set(), 1, 1
+    while page <= total:
+        res = tmdb.get("/discover/movie", watch_region=region,
+                       with_watch_providers="|".join(map(str, provider_ids)),
+                       include_adult="false", include_video="false",
+                       sort_by="original_title.asc", page=page)
+        if res is None:
+            raise RuntimeError(f"discover returned 404 for {region}")
+        total = min(res.get("total_pages", 1), 500)
+        ids.update(m["id"] for m in res.get("results", []))
+        page += 1
+    return ids
+
+
+def parse_movie(m, today):
+    credits = m.get("credits") or {}
+    crew, cast = credits.get("crew") or [], credits.get("cast") or []
+    rd = m.get("release_date") or ""
+    he = {}
+    for t in ((m.get("translations") or {}).get("translations") or []):
+        if t.get("iso_639_1") == "he":
+            he = t.get("data") or {}
+            break
+    return {
+        "id": m["id"],
+        "title": m.get("title") or m.get("original_title"),
+        "original_title": m.get("original_title"),
+        "title_he": (he.get("title") or "").strip() or None,
+        "release_date": rd or None,
+        "year": int(rd[:4]) if rd[:4].isdigit() else None,
+        "runtime": m.get("runtime") or None,
+        "original_language": m.get("original_language"),
+        "languages": [x["iso_639_1"] for x in m.get("spoken_languages") or []],
+        "production_countries": [x["iso_3166_1"] for x in m.get("production_countries") or []],
+        "genres": [g["name"] for g in m.get("genres") or []],
+        "directors": list(dict.fromkeys(c["name"] for c in crew if c.get("job") == "Director")),
+        "cast": [c["name"] for c in sorted(cast, key=lambda c: c.get("order", 999))[:10]],
+        "overview": m.get("overview") or "",
+        "overview_he": (he.get("overview") or "").strip() or None,
+        "poster_path": m.get("poster_path"),
+        "tmdb_rating": round(m["vote_average"], 1) if m.get("vote_count") else None,
+        "tmdb_votes": m.get("vote_count") or 0,
+        "imdb_id": (m.get("external_ids") or {}).get("imdb_id") or m.get("imdb_id"),
+        "metadata_updated_at": today,
+    }
+
+
+def enrich(tmdb, films, ids, today):
+    def one(fid):
+        return fid, tmdb.get(f"/movie/{fid}", language="en-US",
+                             append_to_response="credits,external_ids,translations")
+    done = 0
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for fut in as_completed([pool.submit(one, i) for i in ids]):
+            try:
+                fid, m = fut.result()
+            except Exception as e:  # keep going; the film is retried tomorrow
+                print(f"  ! metadata failed: {e}")
+                continue
+            if not m:
+                continue
+            old = films.get(fid, {})
+            new = parse_movie(m, today)
+            for k in ("imdb_rating", "imdb_votes"):
+                if k in old:
+                    new[k] = old[k]
+            films[fid] = new
+            done += 1
+    return done
+
+
+def add_imdb_ratings(films):
+    wanted = {f["imdb_id"]: f for f in films.values() if f.get("imdb_id")}
+    if not wanted:
+        return 0
+    req = urllib.request.Request(IMDB_RATINGS_URL, headers={"User-Agent": "mubi-global-explorer/1.0"})
+    n = 0
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        with gzip.open(io.BufferedReader(resp), "rt", encoding="utf-8") as f:
+            next(f)
+            for line in f:
+                tconst, rating, votes = line.rstrip("\n").split("\t")
+                film = wanted.get(tconst)
+                if film:
+                    film["imdb_rating"], film["imdb_votes"] = float(rating), int(votes)
+                    n += 1
+    return n
+
+
+def update_periods(periods, state, seen, suspect, today):
+    """seen: {region: set(ids)} for regions fetched successfully."""
+    open_idx = {(p["tmdb_id"], p["country"]): p for p in periods if not p["last_seen"]}
+    pending = state.setdefault("pending_missing", {})   # "id|CC" -> [misses, last_seen_date]
+    last_ok = state.setdefault("region_last_ok", {})
+    added, removed = {}, {}
+    for cc, ids in seen.items():
+        a = r = 0
+        for fid in ids:
+            key = f"{fid}|{cc}"
+            pending.pop(key, None)
+            if (fid, cc) not in open_idx:
+                p = {"tmdb_id": fid, "country": cc, "first_seen": today, "last_seen": ""}
+                periods.append(p)
+                open_idx[(fid, cc)] = p
+                a += 1
+        if cc not in suspect:
+            for (fid, c), p in list(open_idx.items()):
+                if c != cc or fid in ids:
+                    continue
+                key = f"{fid}|{cc}"
+                misses, last_seen = pending.get(key, [0, last_ok.get(cc, today)])
+                misses += 1
+                if misses >= MISSES_BEFORE_REMOVAL:
+                    p["last_seen"] = last_seen
+                    pending.pop(key, None)
+                    del open_idx[(fid, c)]
+                    r += 1
+                else:
+                    pending[key] = [misses, last_seen]
+        last_ok[cc] = today
+        added[cc], removed[cc] = a, r
+    return added, removed
+
+
+# ---------------------------------------------------------------- export
+
+def export_site(films, periods, state):
+    SITE_DATA.mkdir(parents=True, exist_ok=True)
+    today = dt.date.fromisoformat(state.get("last_run_date") or dt.date.today().isoformat())
+    cutoff = (today - dt.timedelta(days=RECENTLY_REMOVED_DAYS)).isoformat()
+    avail, removed = {}, {}
+    for p in periods:
+        if not p["last_seen"]:
+            avail.setdefault(p["tmdb_id"], {})[p["country"]] = p["first_seen"]
+        elif p["last_seen"] >= cutoff:
+            removed.setdefault(p["tmdb_id"], {})[p["country"]] = p["last_seen"]
+
+    out, overviews = [], {}
+    for fid in sorted(set(avail) | set(removed)):
+        f = films.get(fid)
+        if not f:
+            continue
+        av = avail.get(fid, {})
+        rm = {c: d for c, d in removed.get(fid, {}).items() if c not in av}
+        if not av and not rm:
+            continue
+        out.append({
+            "id": fid, "t": f.get("title"), "ot": f.get("original_title"), "ht": f.get("title_he"),
+            "y": f.get("year"), "rt": f.get("runtime"), "ol": f.get("original_language"),
+            "l": f.get("languages"), "pc": f.get("production_countries"), "g": f.get("genres"),
+            "d": f.get("directors"), "c": f.get("cast"), "p": f.get("poster_path"),
+            "tr": f.get("tmdb_rating"), "tv": f.get("tmdb_votes"),
+            "im": f.get("imdb_id"), "ir": f.get("imdb_rating"), "iv": f.get("imdb_votes"),
+            "av": av, "rm": rm,
+        })
+        overviews[fid] = {"en": f.get("overview") or "", "he": f.get("overview_he") or ""}
+
+    catalog = {
+        "generated_at": dt.datetime.now(TZ).isoformat(timespec="minutes"),
+        "data_date": today.isoformat(),
+        "region_baseline": state.get("region_baseline", {}),
+        "regions": state.get("regions", []),
+        "films": out,
+    }
+    (SITE_DATA / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (SITE_DATA / "overviews.json").write_text(json.dumps(overviews, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(out)
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scheduled", action="store_true", help="skip unless it's 06:00+ in Copenhagen and no run today")
+    ap.add_argument("--regions", help="comma-separated ISO codes, e.g. DK,IL (testing)")
+    ap.add_argument("--export-only", action="store_true")
+    ap.add_argument("--accept-drops", action="store_true", help="record removals even when a country's count drops sharply")
+    ap.add_argument("--skip-imdb", action="store_true")
+    args = ap.parse_args()
+
+    DATA.mkdir(exist_ok=True)
+    state, films, periods = load_state(), load_films(), load_periods()
+
+    if args.export_only:
+        print(f"exported {export_site(films, periods, state)} films")
+        return
+
+    now = dt.datetime.now(TZ)
+    today = now.date().isoformat()
+    if args.scheduled and (now.hour < RUN_HOUR or state.get("last_run_date") == today):
+        print(f"Skipping: {now:%H:%M} Copenhagen, last run {state.get('last_run_date')}")
+        return
+
+    run = {"run_start": now.isoformat(timespec="seconds"), "status": "ok", "message": ""}
+    tmdb = TMDB(os.environ.get("TMDB_API_KEY", ""))
+    try:
+        provider_ids, regions = find_mubi(tmdb)
+        if args.regions:
+            only = {r.strip().upper() for r in args.regions.split(",")}
+            regions = [r for r in regions if r in only]
+        print(f"MUBI provider ids {provider_ids}; {len(regions)} countries")
+
+        seen, failed = {}, []
+        with ThreadPoolExecutor(WORKERS) as pool:
+            futs = {pool.submit(fetch_region, tmdb, cc, provider_ids): cc for cc in regions}
+            for fut in as_completed(futs):
+                cc = futs[fut]
+                try:
+                    seen[cc] = fut.result()
+                except Exception as e:
+                    failed.append(cc)
+                    print(f"  ! {cc}: {e}")
+        if not seen:
+            raise RuntimeError("no country could be fetched — nothing written")
+
+        counts = state.setdefault("region_counts", {})
+        baseline = state.setdefault("region_baseline", {})
+        streak = state.setdefault("suspect_streak", {})
+        suspect = set()
+        for cc, ids in seen.items():
+            prev = counts.get(cc)
+            if prev and prev >= 50 and len(ids) < prev * DROP_THRESHOLD and not args.accept_drops:
+                streak[cc] = streak.get(cc, 0) + 1
+                if streak[cc] <= 3:  # a drop that persists for 4 runs is accepted as real
+                    suspect.add(cc)
+                    print(f"  ? {cc}: {len(ids)} films vs {prev} before — removals not recorded (day {streak[cc]}/3)")
+            else:
+                streak.pop(cc, None)
+            if cc not in suspect:
+                streak.pop(cc, None)
+            if cc not in baseline:
+                baseline[cc] = today  # films first seen on a country's first day are not "new"
+            if cc not in suspect:
+                counts[cc] = len(ids)
+
+        added, removed = update_periods(periods, state, seen, suspect, today)
+
+        current_ids = {p["tmdb_id"] for p in periods if not p["last_seen"]}
+        need_meta = [i for i in current_ids if i not in films]
+        stale_before = (dt.date.fromisoformat(today) - dt.timedelta(days=METADATA_REFRESH_DAYS)).isoformat()
+        stale = sorted((i for i in current_ids if i in films and films[i].get("metadata_updated_at", "") < stale_before),
+                       key=lambda i: films[i].get("metadata_updated_at", ""))[:MAX_REFRESH_PER_RUN]
+        print(f"metadata: {len(need_meta)} new, {len(stale)} refresh")
+        enrich(tmdb, films, need_meta + stale, today)
+
+        if not args.skip_imdb:
+            try:
+                print(f"IMDb ratings: {add_imdb_ratings(films)} matched")
+            except Exception as e:
+                print(f"  ! IMDb ratings skipped: {e}")
+
+        state["regions"] = sorted(set(state.get("regions", [])) | set(seen))
+        state["provider_ids"] = provider_ids
+        state["last_run_date"] = today
+        state.setdefault("initial_load", today)
+
+        save_films(films)
+        save_periods(periods)
+        save_state(state)
+        n_export = export_site(films, periods, state)
+
+        run.update(regions_ok=len(seen) - len(suspect), regions_suspect=" ".join(sorted(suspect)),
+                   regions_failed=" ".join(sorted(failed)), films_current=len(current_ids),
+                   added=sum(added.values()), removed=sum(removed.values()), new_films=len(need_meta))
+        if failed or suspect:
+            run["status"] = "partial"
+        summary = (f"{len(current_ids)} films on MUBI across {len(seen)} countries; "
+                   f"+{run['added']} / -{run['removed']} availability changes; {len(need_meta)} new films; "
+                   f"{n_export} exported; {tmdb.calls} API calls")
+        print(summary)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                f.write(f"### MUBI update {today}\n{summary}\n")
+                if suspect:
+                    f.write(f"\n⚠️ Sharp drop, removals not recorded: {' '.join(sorted(suspect))}\n")
+                if failed:
+                    f.write(f"\n❌ Failed: {' '.join(sorted(failed))}\n")
+    except BaseException as e:
+        run["status"], run["message"] = "error", str(e)[:300]
+        traceback.print_exc()
+        raise
+    finally:
+        run["run_end"] = dt.datetime.now(TZ).isoformat(timespec="seconds")
+        run["api_calls"] = tmdb.calls
+        append_log(run)
+
+
+if __name__ == "__main__":
+    main()

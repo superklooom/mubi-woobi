@@ -1,0 +1,5 @@
+docs/data/*.json
+mubi.sqlite
+__pycache__/
+tests/demo_data/
+*.pyc

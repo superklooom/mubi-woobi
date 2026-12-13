@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUBI Global Explorer</title>
+<meta name="robots" content="noindex">
+<script>
+  // apply the saved language before first paint, so the page doesn't flip direction after loading
+  try { var L = JSON.parse(localStorage.getItem("mge.uiLang")) || "he"; } catch (e) { var L = "he"; }
+  document.documentElement.lang = L; document.documentElement.dir = L === "he" ? "rtl" : "ltr";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>MUBI Global Explorer</h1>
+    <p id="meta" class="muted"></p>
+    <button id="langToggle" class="langbtn" type="button"></button>
+  </div>
+  <div class="searchbar">
+    <input id="q" type="search" data-i18n-ph="searchPh" autocomplete="off">
+    <button id="toggleFilters" class="btn ghost only-mobile" aria-expanded="false" data-i18n="filters"></button>
+  </div>
+  <div class="chips" id="quick">
+    <button class="chip" data-quick="notInMine" data-i18n="notInMine"></button>
+    <button class="chip" data-quick="added7" data-i18n="addedWeek"></button>
+    <button class="chip" data-quick="added30" data-i18n="addedMonth"></button>
+    <button class="chip" data-quick="removed" data-i18n="leftRecently"></button>
+    <button class="chip" data-quick="unwatched" data-i18n="unwatchedChip"></button>
+    <button class="chip" data-quick="watchlistOnly" data-i18n="watchlist"></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="filters" class="filters">
+    <section>
+      <label><span data-i18n="myCountry"></span>
+        <select id="myCountry"></select>
+      </label>
+    </section>
+
+    <section>
+      <h2 data-i18n="availability"></h2>
+      <label><span data-i18n="availableIn"></span>
+        <select id="availIn"><option value="" data-i18n="anyCountry"></option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="notInMine"> <span data-i18n="notInMine"></span></label>
+      <label><span data-i18n="addedToCatalogue"></span>
+        <select id="added">
+          <option value="" data-i18n="anyTime"></option>
+          <option value="7" data-i18n="lastWeek"></option>
+          <option value="30" data-i18n="lastMonth"></option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="removed"> <span data-i18n="removed60"></span></label>
+    </section>
+
+    <section>
+      <h2 data-i18n="theFilm"></h2>
+      <label><span data-i18n="prodCountry"></span>
+        <select id="prodCountry"><option value="" data-i18n="all"></option></select>
+      </label>
+      <label class="check small"><input type="checkbox" id="historic" checked> <span data-i18n="historic"></span></label>
+      <label><span data-i18n="origLang"></span>
+        <select id="lang"><option value="" data-i18n="all"></option></select>
+      </label>
+      <label><span data-i18n="genre"></span>
+        <select id="genre"><option value="" data-i18n="all"></option></select>
+      </label>
+      <label><span data-i18n="director"></span>
+        <input id="director" type="text" list="directors" data-i18n-ph="directorPh">
+      </label>
+      <label><span data-i18n="actor"></span>
+        <input id="actor" type="text" data-i18n-ph="actorPh">
+      </label>
+      <div class="pair">
+        <label><span data-i18n="yearFrom"></span><input id="yearFrom" type="number" inputmode="numeric" placeholder="1920"></label>
+        <label><span data-i18n="yearTo"></span><input id="yearTo" type="number" inputmode="numeric" placeholder="2026"></label>
+      </div>
+      <div class="pair">
+        <label><span data-i18n="rtMin"></span><input id="rtMin" type="number" inputmode="numeric" placeholder="0"></label>
+        <label><span data-i18n="rtMax"></span><input id="rtMax" type="number" inputmode="numeric" placeholder="300"></label>
+      </div>
+      <div class="pair">
+        <label><span data-i18n="imdbMin"></span><input id="imdbMin" type="number" step="0.1" min="0" max="10" placeholder="7.0"></label>
+        <label><span data-i18n="tmdbMin"></span><input id="tmdbMin" type="number" step="0.1" min="0" max="10" placeholder="7.0"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="ours"></h2>
+      <label class="check"><input type="checkbox" id="unwatched"> <span data-i18n="onlyUnwatched"></span></label>
+      <label class="check"><input type="checkbox" id="watchlistOnly"> <span data-i18n="onlyWatchlist"></span></label>
+      <label class="file"><span data-i18n="lbImport"></span>
+        <input id="lbImport" type="file" accept=".csv,text/csv">
+      </label>
+      <p id="lbStatus" class="muted small"></p>
+    </section>
+
+    <button id="reset" class="btn ghost wide" data-i18n="reset"></button>
+    <button id="closeFilters" class="btn wide apply only-mobile"></button>
+  </aside>
+
+  <main>
+    <div class="resultsbar">
+      <p id="count" class="muted"></p>
+      <label class="sort"><span data-i18n="sort"></span>
+        <select id="sort">
+          <option value="added" data-i18n="sortAdded"></option>
+          <option value="imdb" data-i18n="sortImdb"></option>
+          <option value="tmdb" data-i18n="sortTmdb"></option>
+          <option value="yearDesc" data-i18n="sortYearDesc"></option>
+          <option value="yearAsc" data-i18n="sortYearAsc"></option>
+          <option value="countries" data-i18n="sortCountries"></option>
+          <option value="title" data-i18n="sortTitle"></option>
+        </select>
+      </label>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="sentinel"></div>
+    <p id="empty" class="empty" hidden data-i18n="empty"></p>
+  </main>
+</div>
+
+<datalist id="directors"></datalist>
+
+<dialog id="detail">
+  <button class="close" data-close data-i18n-aria="close">×</button>
+  <div id="detailBody"></div>
+</dialog>
+
+<footer class="foot"><p id="credits"></p></footer>
+<script src="app.js"></script>
+</body>
+</html>
