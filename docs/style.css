@@ -409,3 +409,6 @@ html[data-theme=hockney] .review { background: #fff4ef; }
 }
 .searchbar > * { flex: none; }
 .searchbar > #q { flex: 1 1 auto; min-width: 0; }
+
+/* header title: Berlin Sans FB Demi where installed (Windows + Office), otherwise the rounded Fredoka */
+.brand h1.brand-title { font-family: "Berlin Sans FB Demi", "Berlin Sans FB", "Fredoka", "Varela Round", "Nunito", system-ui, sans-serif; }
