@@ -337,7 +337,7 @@ function renderMore() {
         <div class="badges">${info}${flag}</div></div>
       <h3 dir="auto">${esc(titleOf(f))}</h3>
       <div class="sub">${[f.y, (f.d || [])[0]].filter(Boolean).map(esc).join(" · ")}</div>
-      <div class="rate">${f.ir ? `<span>IMDb <b>${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b>${f.tr.toFixed(1)}</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
+      <div class="rate">${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
     </button>`;
   }).join("");
   $("#grid").insertAdjacentHTML("beforeend", html);
@@ -380,8 +380,8 @@ function renderDetail(f) {
       ${origLine ? `<p class="orig" dir="auto">${esc(origLine)}</p>` : ""}
       <div class="facts">
         ${f.y ? `<span><b>${f.y}</b></span>` : ""}${f.rt ? `<span><b>${f.rt}</b> ${t("min")}</span>` : ""}
-        ${f.ir ? `<span>IMDb <b>${f.ir.toFixed(1)}</b> (${num(f.iv || 0)})</span>` : ""}
-        ${f.tr ? `<span>TMDB <b>${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
+        ${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b> (${num(f.iv || 0)})</span>` : ""}
+        ${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
       </div>
       <p class="ov" dir="auto">${esc(text)}</p>
       <dl>
