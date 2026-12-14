@@ -384,3 +384,18 @@ dialog { overflow-x: hidden; }
 
 /* home-screen app on iPhone: keep the header clear of the notch / status bar */
 .top { padding-top: max(14px, env(safe-area-inset-top)); }
+
+/* a chosen Letterboxd member's review, in the film window */
+.review { border-inline-start: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 0 0 16px; }
+html[dir=rtl] .review { border-radius: 10px 0 0 10px; }
+.rv-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rv-name { font-weight: 700; font-size: 14.5px; }
+.rv-stars { color: #40bcf4; letter-spacing: 1px; font-size: 15px; }
+.rv-meta { color: var(--muted); font-size: 12.5px; margin: 2px 0 6px; }
+.rv-text p { margin: 0 0 8px; line-height: 1.6; font-size: 14.5px; }
+.rv-text { font-family: var(--serif); }
+.rv-only { margin: 4px 0 6px; font-size: 13px; }
+.rv-spoiler { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
+.rv-spoiler p { margin: 0; font-size: 13px; }
+.rv-link { font-size: 13px; font-weight: 700; text-decoration: none; }
+html[data-theme=hockney] .review { background: #fff4ef; }

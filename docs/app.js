@@ -52,6 +52,8 @@ const T = {
     synLoading: "טוען תקציר…", noSyn: "אין תקציר.", dirBy: "בימוי", cast: "שחקנים", prodCountries: "מדינות הפקה",
     languages: "שפות", genreL: "ז׳אנר", availInN: (n) => `זמין לצפייה ב־${n} מדינות`, notNow: "לא זמין כרגע באף מדינה",
     leftTitle: "ירד לאחרונה מהקטלוג", newTag: " · חדש", addedOn: (d) => `נוסף ב־${d}`, leftOn: (d) => `ירד ב־${d}`,
+    saidTitle: (n) => `מה ${n} אמר`, onLb: "לביקורת בלטרבוקס", spoilerWarn: "הביקורת עלולה לחשוף פרטים מהעלילה", showSpoiler: "להציג בכל זאת",
+    ratedOnly: "דירג בלי לכתוב ביקורת", watchedOnly: "צפה בסרט, בלי ביקורת כתובה", onLbTitle: (n) => `${n} בלטרבוקס`, liked: "אהב", rewatch: "צפייה חוזרת",
     moreBy: (n) => `עוד של ${n} במובי`, moreWith: "עוד עם השחקנים במובי", inMine: (c) => `זמין ב${c}`,
     searchMubi: "לחיפוש במובי", arrivedOn: (d) => `עלה למובי ב־${d}`, trailer: "טריילר", playTrailer: "הפעלת הטריילר", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
     inWl: "✓ ברשימת הצפייה", shareWa: "שיתוף בווטסאפ", copyLink: "העתקת קישור", copied: "✓ הקישור הועתק",
@@ -102,6 +104,8 @@ const T = {
     languages: "Languages", genreL: "Genre", availInN: (n) => `Available in ${n} ${n === 1 ? "country" : "countries"}`,
     notNow: "Not currently available anywhere", leftTitle: "Recently left the catalogue", newTag: " · new",
     addedOn: (d) => `Added ${d}`, leftOn: (d) => `Left ${d}`,
+    saidTitle: (n) => `What ${n} said`, onLb: "Read on Letterboxd", spoilerWarn: "This review may contain spoilers", showSpoiler: "Show anyway",
+    ratedOnly: "Rated without a review", watchedOnly: "Watched it, no written review", onLbTitle: (n) => `${n} on Letterboxd`, liked: "Liked", rewatch: "Rewatch",
     moreBy: (n) => `More by ${n} on MUBI`, moreWith: "More with the cast on MUBI", inMine: (c) => `In ${c}`,
     searchMubi: "Search on MUBI", arrivedOn: (d) => `Arrived on MUBI on ${d}`, trailer: "Trailer", playTrailer: "Play the trailer", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
     inWl: "✓ On watchlist", shareWa: "Share on WhatsApp", copyLink: "Copy link", copied: "✓ Link copied",
@@ -527,6 +531,7 @@ function renderDetail(f) {
         <img src="https://i.ytimg.com/vi/${esc(f.yt)}/hqdefault.jpg" alt="" loading="lazy">
         <span class="play" aria-hidden="true"></span><span class="trailer-label">▶ ${esc(t("trailer"))}</span></button>` : ""}
       <p class="ov" dir="auto">${esc(text)}</p>
+      ${reviewsHtml(f)}
       <dl>
         ${f.d?.length ? `<dt>${t("dirBy")}</dt><dd>${f.d.map(esc).join(", ")}</dd>` : ""}
         ${f.c?.length ? `<dt>${t("cast")}</dt><dd>${f.c.slice(0, 8).map(esc).join(", ")}</dd>` : ""}
@@ -550,6 +555,10 @@ function renderDetail(f) {
       </div>
     </div>
     <div class="d-related">${relatedHtml(f)}</div></div>`;
+  $$("#detailBody [data-spoiler]").forEach((b) => b.addEventListener("click", () => {
+    $(`#detailBody [data-spoiler-text="${b.dataset.spoiler}"]`).hidden = false;
+    b.closest(".rv-spoiler").remove();
+  }));
   $$("#detailBody [data-rel]").forEach((b) => b.addEventListener("click", () => {
     openDetail(+b.dataset.rel);
     $("#detail").scrollTop = 0;
@@ -669,6 +678,30 @@ function shareText(f) {
 }
 function openFromHash(id = +new URLSearchParams(location.hash.slice(1)).get("film")) {
   if (id && FILMS.some((f) => f.id === id)) openDetail(id);
+}
+
+// ---------- reviews by chosen Letterboxd members
+function stars(r) {
+  if (r == null) return "";
+  return "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "");
+}
+function reviewsHtml(f) {
+  if (!f.rv?.length) return "";
+  return f.rv.map((v, i) => {
+    const meta = [v.d ? fmtDate(v.d) : "", v.lk ? `♥ ${t("liked")}` : "", v.rw ? t("rewatch") : ""].filter(Boolean).map(esc).join(" · ");
+    const body = v.x
+      ? v.s
+        ? `<div class="rv-spoiler"><p class="muted">${esc(t("spoilerWarn"))}</p><button class="btn ghost" type="button" data-spoiler="${i}">${esc(t("showSpoiler"))}</button></div>
+           <div class="rv-text" data-spoiler-text="${i}" hidden dir="auto">${v.x.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
+        : `<div class="rv-text" dir="auto">${v.x.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
+      : `<p class="muted rv-only">${esc(t(v.r != null ? "ratedOnly" : "watchedOnly"))}</p>`;
+    return `<div class="review">
+      <div class="rv-head"><span class="rv-name">${esc(v.x ? t("saidTitle", v.u) : t("onLbTitle", v.u))}</span>${v.r != null ? `<span class="rv-stars" title="${v.r}/5">${stars(v.r)}</span>` : ""}</div>
+      ${meta ? `<div class="rv-meta">${meta}</div>` : ""}
+      ${body}
+      ${v.l ? `<a class="rv-link" href="${esc(v.l)}" target="_blank" rel="noopener">${esc(t("onLb"))} ↗</a>` : ""}
+    </div>`;
+  }).join("");
 }
 
 // ---------- related films: same director / same actors, currently on MUBI somewhere
