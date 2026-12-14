@@ -17,6 +17,8 @@ let UI = store.get("uiLang", "he") === "en" ? "en" : "he";
 const T = {
   he: {
     langBtn: "EN", langBtnTitle: "Switch to English",
+    comingChip: "🗓 בקרוב במובי", comingCount: (n) => `${n} סרטים שעולים בקרוב למובי`,
+    comingFrom: (d) => `עולה למובי ב־${d}`, comingShort: (d) => `מ־${d}`,
     smartBtn: "✨ חיפוש חכם", smartPh: "תארו במילים חופשיות את הסרט שאתם מחפשים…",
     smartLoading: (p) => `טוען את מודל החיפוש החכם${p != null ? ` · ${p}%` : "…"} (פעם אחת, כ־120MB)`,
     smartThinking: "מחפש לפי משמעות…", smartReady: "חיפוש חכם פעיל: התוצאות ממוינות לפי קרבה במשמעות למה שכתבתם.",
@@ -52,10 +54,13 @@ const T = {
       מידע על הסרטים וכרזות: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
       This product uses the TMDB API but is not endorsed or certified by TMDB.
       דירוגי IMDb: <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb Non-Commercial Datasets</a>, לשימוש אישי.
+      רשימת "בקרוב במובי": <a href="https://mubimap.com/coming-soon-to-mubi/" target="_blank" rel="noopener">MubiMap</a>.
       אתר אישי, לא קשור ל־MUBI.`,
   },
   en: {
     langBtn: "עב", langBtnTitle: "מעבר לעברית",
+    comingChip: "🗓 Coming soon", comingCount: (n) => `${n} films coming soon to MUBI`,
+    comingFrom: (d) => `On MUBI from ${d}`, comingShort: (d) => `From ${d}`,
     smartBtn: "✨ Smart search", smartPh: "Describe the film you're looking for, in your own words…",
     smartLoading: (p) => `Loading the smart search model${p != null ? ` · ${p}%` : "…"} (once, about 120MB)`,
     smartThinking: "Searching by meaning…", smartReady: "Smart search is on: results are ranked by how close they are in meaning to what you wrote.",
@@ -92,6 +97,7 @@ const T = {
       Film information and posters: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
       This product uses the TMDB API but is not endorsed or certified by TMDB.
       IMDb ratings: <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb Non-Commercial Datasets</a>, personal use.
+      "Coming soon" list: <a href="https://mubimap.com/coming-soon-to-mubi/" target="_blank" rel="noopener">MubiMap</a>.
       A personal site, not affiliated with MUBI.`,
   },
 };
@@ -131,7 +137,7 @@ const watchlist = new Set(store.get("watchlist", []));
 // ---------- state
 const DEFAULTS = { q: "", availIn: "", notInMine: false, added: "", removed: false, prodCountry: "", historic: true, lang: "",
   genre: "", director: "", actor: "", yearFrom: "", yearTo: "", rtMin: "", rtMax: "", imdbMin: "", tmdbMin: "",
-  unwatched: false, watchlistOnly: false, sort: "added", smart: false };
+  unwatched: false, watchlistOnly: false, sort: "added", smart: false, coming: false };
 let S = { ...DEFAULTS };
 let mine = store.get("myCountry", "DK");
 let DATA = null, FILMS = [], REGIONS = [], results = [], shown = 0, overviews = null, openFilm = null;
@@ -294,7 +300,7 @@ function syncControls() {
   $("#myCountry").value = mine;
   $("#smartToggle").classList.toggle("on", !!S.smart);
   $("#smartToggle").setAttribute("aria-pressed", !!S.smart);
-  const quickOn = { notInMine: S.notInMine, added7: S.added === "7", added30: S.added === "30", removed: S.removed,
+  const quickOn = { coming: S.coming, notInMine: S.notInMine, added7: S.added === "7", added30: S.added === "30", removed: S.removed,
     unwatched: S.unwatched, watchlistOnly: S.watchlistOnly };
   $$("[data-quick]").forEach((b) => b.classList.toggle("on", !!quickOn[b.dataset.quick]));
 }
@@ -312,13 +318,14 @@ function run(writeHash = true) {
   const removedSince = daysAgo(60);
 
   results = FILMS.filter((f) => {
-    if (S.removed) { const r = lastRemoval(f, cc); if (!r || r < removedSince) return false; }
+    if (S.coming) { if (!f.cs) return false; }
+    else if (S.removed) { const r = lastRemoval(f, cc); if (!r || r < removedSince) return false; }
     else {
       if (!f._n) return false;
       if (cc && !f.av[cc]) return false;
     }
-    if (S.notInMine && f.av[mine]) return false;
-    if (since) { const a = newestAdd(f, cc); if (!a || a < since) return false; }
+    if (!S.coming && S.notInMine && f.av[mine]) return false;
+    if (!S.coming && since) { const a = newestAdd(f, cc); if (!a || a < since) return false; }
     if (q && !f._s.includes(q)) return false;
     if (dq && !f._d.includes(dq)) return false;
     if (aq && !f._c.includes(aq)) return false;
@@ -351,10 +358,11 @@ function run(writeHash = true) {
     imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
     countries: (f) => f._n,
   };
-  if (S.sort === "title") results.sort((a, b) => titleOf(a).localeCompare(titleOf(b), UI));
+  if (S.coming) results.sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
+  else if (S.sort === "title") results.sort((a, b) => titleOf(a).localeCompare(titleOf(b), UI));
   else { const key = by[S.sort] || by.added; results.sort((a, b) => { const x = key(a), y = key(b); return x < y ? 1 : x > y ? -1 : (b.ir ?? 0) - (a.ir ?? 0); }); }
 
-  $("#count").textContent = t("films", num(results.length));
+  $("#count").textContent = S.coming ? t("comingCount", num(results.length)) : t("films", num(results.length));
   $("#closeFilters").textContent = t("showN", num(results.length));
   $("#empty").hidden = results.length > 0;
   $("#grid").innerHTML = "";
@@ -369,13 +377,14 @@ function renderMore() {
   const recent = daysAgo(30);
   const html = results.slice(shown, shown + PAGE).map((f) => {
     const add = newestAdd(f, cc), rm = S.removed ? lastRemoval(f, cc) : "";
-    const flag = rm ? `<span class="badge gone">${esc(t("gone", fmtShort(rm)))}</span>` : add && add >= recent ? `<span class="badge new">${t("isNew")}</span>` : `<span></span>`;
+    const flag = S.coming && f.cs ? `<span class="badge soon">${esc(fmtShort2(f.cs))}</span>` : rm ? `<span class="badge gone">${esc(t("gone", fmtShort(rm)))}</span>` : add && add >= recent ? `<span class="badge new">${t("isNew")}</span>` : `<span></span>`;
     const info = watched.has(f.id) ? `<span class="badge seen">${t("seen")}</span>` : f._n ? `<span class="badge">${esc(t("countries", f._n))}</span>` : "";
     return `<button class="card" data-id="${f.id}">
       <div class="poster">${f.p ? `<img loading="lazy" src="${IMG}w342${f.p}" alt="">` : `<div class="ph">${esc(f.ot || f.t)}</div>`}
         <div class="badges">${info}${flag}</div></div>
       <h3 dir="auto">${esc(titleOf(f))}</h3>
       <div class="sub">${[f.y, (f.d || [])[0]].filter(Boolean).map(esc).join(" · ")}</div>
+      ${f.cs ? `<div class="cs-date">${esc(t("comingShort", fmtDayMonth(f.cs)))}</div>` : ""}
       <div class="rate">${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
     </button>`;
   }).join("");
@@ -422,6 +431,7 @@ function renderDetail(f) {
         ${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b> (${num(f.iv || 0)})</span>` : ""}
         ${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
       </div>
+      ${f.cs ? `<div class="soon-banner">${esc(t("comingFrom", fmtDate(f.cs)))}</div>` : ""}
       <p class="ov" dir="auto">${esc(text)}</p>
       <dl>
         ${f.d?.length ? `<dt>${t("dirBy")}</dt><dd>${f.d.map(esc).join(", ")}</dd>` : ""}
@@ -607,4 +617,6 @@ function readHash() {
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function debounce(fn, ms) { if (!ms) return fn; let tm; return (...a) => { clearTimeout(tm); tm = setTimeout(() => fn(...a), ms); }; }
 function fmtDate(d) { return new Date(d + "T12:00:00").toLocaleDateString(LOCALE(), { day: "numeric", month: "long", year: "numeric" }); }
+function fmtShort2(d) { return new Date(d + "T12:00:00").toLocaleDateString(LOCALE(), { day: "numeric", month: "short" }); }
+function fmtDayMonth(d) { return new Date(d + "T12:00:00").toLocaleDateString(LOCALE(), { day: "numeric", month: "long" }); }
 function fmtShort(d) { return new Date(d + "T12:00:00").toLocaleDateString(LOCALE(), { day: "numeric", month: "numeric" }); }

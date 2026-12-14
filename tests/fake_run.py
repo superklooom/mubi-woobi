@@ -78,7 +78,7 @@ def run_day(day, *extra):
         def now(cls, tz=None):
             return real_dt.datetime(2026, 12, day, 6, 5, tzinfo=tz)
     collect.dt.datetime = FakeDT
-    sys.argv = ["collect.py", "--skip-imdb", *extra]
+    sys.argv = ["collect.py", "--skip-imdb", "--skip-coming", *extra]
     import os
     os.environ["TMDB_API_KEY"] = "fake"
     collect.main()
