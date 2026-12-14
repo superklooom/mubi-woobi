@@ -49,7 +49,7 @@ const T = {
     synLoading: "טוען תקציר…", noSyn: "אין תקציר.", dirBy: "בימוי", cast: "שחקנים", prodCountries: "מדינות הפקה",
     languages: "שפות", genreL: "ז׳אנר", availInN: (n) => `זמין לצפייה ב־${n} מדינות`, notNow: "לא זמין כרגע באף מדינה",
     leftTitle: "ירד לאחרונה מהקטלוג", newTag: " · חדש", addedOn: (d) => `נוסף ב־${d}`, leftOn: (d) => `ירד ב־${d}`,
-    searchMubi: "לחיפוש במובי", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
+    searchMubi: "לחיפוש במובי", trailer: "טריילר", playTrailer: "הפעלת הטריילר", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
     inWl: "✓ ברשימת הצפייה", shareWa: "שיתוף בווטסאפ", copyLink: "העתקת קישור", copied: "✓ הקישור הועתק",
     shareAvail: (n) => `זמין במובי ב־${n} מדינות`, lbBad: "הקובץ לא נראה כמו ייצוא של Letterboxd.",
     lbDone: (n, m) => `${n} סרטים בקובץ · ${m} סומנו כנצפו בקטלוג.`, noDialogue: "ללא דיאלוג",
@@ -95,7 +95,7 @@ const T = {
     languages: "Languages", genreL: "Genre", availInN: (n) => `Available in ${n} ${n === 1 ? "country" : "countries"}`,
     notNow: "Not currently available anywhere", leftTitle: "Recently left the catalogue", newTag: " · new",
     addedOn: (d) => `Added ${d}`, leftOn: (d) => `Left ${d}`,
-    searchMubi: "Search on MUBI", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
+    searchMubi: "Search on MUBI", trailer: "Trailer", playTrailer: "Play the trailer", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
     inWl: "✓ On watchlist", shareWa: "Share on WhatsApp", copyLink: "Copy link", copied: "✓ Link copied",
     shareAvail: (n) => `On MUBI in ${n} ${n === 1 ? "country" : "countries"}`, lbBad: "This doesn't look like a Letterboxd export.",
     lbDone: (n, m) => `${n} films in file · ${m} marked as watched in the catalogue.`, noDialogue: "No dialogue",
@@ -308,6 +308,7 @@ function bind() {
   $("#q").addEventListener("input", () => { if (S.coming) { S.coming = false; syncControls(); } });
   $("#detail").addEventListener("click", (e) => { if (e.target.matches("[data-close]") || e.target === $("#detail")) $("#detail").close(); });
   $("#lbImport").addEventListener("change", importLetterboxd);
+  $("#detail").addEventListener("close", () => { const fr = $("#detailBody .trailer-frame"); if (fr) fr.remove(); });
   new IntersectionObserver((en) => { if (en[0].isIntersecting) renderMore(); }, { rootMargin: "800px" }).observe($("#sentinel"));
   window.addEventListener("hashchange", () => {
     if (new URLSearchParams(location.hash.slice(1)).has("film")) { openFromHash(); return; }
@@ -483,6 +484,9 @@ function renderDetail(f) {
         ${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
       </div>
       ${f.cs ? `<div class="soon-banner">${esc(t("comingFrom", fmtDate(f.cs)))}</div>` : ""}
+      ${f.yt ? `<button class="trailer" type="button" data-yt="${esc(f.yt)}" aria-label="${esc(t("playTrailer"))}">
+        <img src="https://i.ytimg.com/vi/${esc(f.yt)}/hqdefault.jpg" alt="" loading="lazy">
+        <span class="play" aria-hidden="true"></span><span class="trailer-label">▶ ${esc(t("trailer"))}</span></button>` : ""}
       <p class="ov" dir="auto">${esc(text)}</p>
       <dl>
         ${f.d?.length ? `<dt>${t("dirBy")}</dt><dd>${f.d.map(esc).join(", ")}</dd>` : ""}
@@ -506,6 +510,16 @@ function renderDetail(f) {
         <button class="btn ghost" data-copy>${t("copyLink")}</button>
       </div>
     </div></div>`;
+  const tr = $("#detailBody .trailer");
+  if (tr) tr.addEventListener("click", () => {
+    const frame = document.createElement("iframe");
+    frame.className = "trailer-frame";
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.dataset.yt)}?autoplay=1&rel=0&modestbranding=1&hl=${UI}`;
+    frame.title = t("trailer");
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    tr.replaceWith(frame);
+  });
   $("[data-copy]").addEventListener("click", async (e) => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(filmLink(f)); }

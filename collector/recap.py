@@ -138,6 +138,8 @@ def links(f, site_url):
         out.append(button("IMDb", f"https://www.imdb.com/title/{f['imdb_id']}/"))
     out.append(button("TMDB", f"https://www.themoviedb.org/movie/{fid}"))
     out.append(button("Letterboxd", f"https://letterboxd.com/tmdb/{fid}/"))
+    if f.get("trailer"):
+        out.insert(1, button("▶ Trailer", f"https://www.youtube.com/watch?v={f['trailer']}"))
     return "".join(out)
 
 
@@ -220,7 +222,7 @@ def coming_row(r, films, current, site_url, is_new):
         already = f'<div style="color:#1d7a44;font-size:12.5px">Already on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</div>' if n_now else ""
         body = f'''{title_block(f, 17)}{badge}
           <div style="color:{MUTED};font-size:13px;margin:3px 0 4px">{meta} {ratings(f)}</div>{already}
-          <div style="margin-top:6px">{button("Our site", f"{site_url}#film={f['id']}", True)}{button("IMDb", f"https://www.imdb.com/title/{f['imdb_id']}/") if f.get("imdb_id") else ""}{button("Letterboxd", f"https://letterboxd.com/tmdb/{f['id']}/")}</div>'''
+          <div style="margin-top:6px">{button("Our site", f"{site_url}#film={f['id']}", True)}{button("IMDb", f"https://www.imdb.com/title/{f['imdb_id']}/") if f.get("imdb_id") else ""}{button("Letterboxd", f"https://letterboxd.com/tmdb/{f['id']}/")}{button("▶ Trailer", f"https://www.youtube.com/watch?v={f['trailer']}") if f.get("trailer") else ""}</div>'''
         pic = poster(f, 60, "w154")
     else:
         body = f'''<div style="font-family:Georgia,serif;font-size:17px;font-weight:700">{e(r["title"])}</div>{badge}

@@ -53,6 +53,7 @@ IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"
 TZ = ZoneInfo("Europe/Copenhagen")
 RUN_HOUR = 6
 
+VIDEO_LANGS = "en,null,xx,fr,de,es,it,pt,ja,ko,zh,da,sv,no,fi,he,ru,pl,ro,tr,fa,ar,hi,nl,el,cs,hu"
 DROP_THRESHOLD = 0.70     # a country whose count falls below 70% of yesterday is "suspect": no removals recorded
 MISSES_BEFORE_REMOVAL = 2  # a film must be missing on 2 consecutive runs before it counts as removed
 METADATA_REFRESH_DAYS = 30
@@ -159,6 +160,19 @@ def fetch_region(tmdb, region, provider_ids):
     return ids
 
 
+def pick_trailer(m):
+    """Best YouTube trailer key: official English trailer first, then any trailer (original language next), then a teaser."""
+    vids = [v for v in ((m.get("videos") or {}).get("results") or []) if v.get("site") == "YouTube" and v.get("key")]
+    if not vids:
+        return None
+    orig = m.get("original_language")
+    rank = lambda v: ({"Trailer": 0, "Teaser": 1, "Clip": 3}.get(v.get("type"), 4),
+                      0 if v.get("iso_639_1") == "en" else 1 if v.get("iso_639_1") == orig else 2,
+                      0 if v.get("official") else 1, -(v.get("size") or 0))
+    best = min(vids, key=rank)
+    return best["key"] if best.get("type") in ("Trailer", "Teaser", "Clip") else None
+
+
 def parse_movie(m, today):
     credits = m.get("credits") or {}
     crew, cast = credits.get("crew") or [], credits.get("cast") or []
@@ -188,6 +202,7 @@ def parse_movie(m, today):
         "tmdb_rating": round(m["vote_average"], 1) if m.get("vote_count") else None,
         "tmdb_votes": m.get("vote_count") or 0,
         "imdb_id": (m.get("external_ids") or {}).get("imdb_id") or m.get("imdb_id"),
+        "trailer": pick_trailer(m),
         "metadata_updated_at": today,
     }
 
@@ -195,7 +210,7 @@ def parse_movie(m, today):
 def enrich(tmdb, films, ids, today):
     def one(fid):
         return fid, tmdb.get(f"/movie/{fid}", language="en-US",
-                             append_to_response="credits,external_ids,translations")
+                             append_to_response="credits,external_ids,translations,videos", include_video_language=VIDEO_LANGS)
     done = 0
     with ThreadPoolExecutor(WORKERS) as pool:
         for fut in as_completed([pool.submit(one, i) for i in ids]):
@@ -316,7 +331,7 @@ def match_tmdb(tmdb, row, films, today):
                 continue
             fid = cand["id"]
             if fid not in films:
-                m = tmdb.get(f"/movie/{fid}", language="en-US", append_to_response="credits,external_ids,translations")
+                m = tmdb.get(f"/movie/{fid}", language="en-US", append_to_response="credits,external_ids,translations,videos", include_video_language=VIDEO_LANGS)
                 if not m:
                     continue
                 parsed = parse_movie(m, today)
@@ -390,6 +405,8 @@ def export_site(films, periods, state):
             "im": f.get("imdb_id"), "ir": f.get("imdb_rating"), "iv": f.get("imdb_votes"),
             "av": av, "rm": rm,
         })
+        if f.get("trailer"):
+            out[-1]["yt"] = f["trailer"]
         if fid in coming:
             out[-1]["cs"] = coming[fid]
         vec = vectors.get(fid)
@@ -482,7 +499,7 @@ def main():
         added, removed = update_periods(periods, state, seen, suspect, today)
 
         current_ids = {p["tmdb_id"] for p in periods if not p["last_seen"]}
-        need_meta = [i for i in current_ids if i not in films]
+        need_meta = [i for i in current_ids if i not in films or "trailer" not in films[i]]
         stale_before = (dt.date.fromisoformat(today) - dt.timedelta(days=METADATA_REFRESH_DAYS)).isoformat()
         stale = sorted((i for i in current_ids if i in films and films[i].get("metadata_updated_at", "") < stale_before),
                        key=lambda i: films[i].get("metadata_updated_at", ""))[:MAX_REFRESH_PER_RUN]
