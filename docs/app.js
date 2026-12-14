@@ -20,7 +20,10 @@ const T = {
     toHockney: "☀ Hockney", toHockneyTitle: "מעבר לצבעים בהשראת דייוויד הוקני", toDark: "☾ כהה", toDarkTitle: "מעבר לתצוגה הכהה",
     comingChip: "🗓 בקרוב במובי", comingCount: (n) => `${n} סרטים שעולים בקרוב למובי`,
     comingFrom: (d) => `עולה למובי ב־${d}`, comingShort: (d) => `מ־${d}`, comingFromWord: "מ־",
-    comingNote: "כל הסרטים שהוכרזו כעולים בקרוב למובי, לפי תאריך. הרשימה לא תלויה בחיפוש ובמסננים.",
+    comingNote: "כל הסרטים שהוכרזו כעולים בקרוב למובי, לפי תאריך. אפשר לחפש בתוכם בשורת החיפוש.",
+    noAddsYet: (d) => `עוד לא נוספו סרטים חדשים: המעקב אחרי הקטלוגים התחיל ב־${d}. מהעדכון היומי הבא, כל סרט שעולה למובי יופיע כאן.`,
+    noRemovalsYet: (d) => `עוד לא ירדו סרטים: המעקב התחיל ב־${d}. סרט שיירד מקטלוג יופיע כאן החל מהעדכון הבא.`,
+    watchlistEmpty: "רשימת הצפייה ריקה. כדי להוסיף סרט, פותחים אותו ולוחצים \"הוספה לרשימת הצפייה\".",
     comingEmpty: "כרגע אין סרטים שהוכרזו כעולים בקרוב.", alreadyOn: (n) => `כבר זמין ב־${n} מדינות`,
     smartBtn: "✨ חיפוש חכם", smartPh: "תארו במילים חופשיות את הסרט שאתם מחפשים…",
     smartLoading: (p) => `טוען את מודל החיפוש החכם${p != null ? ` · ${p}%` : "…"} (פעם אחת, כ־120MB)`,
@@ -65,7 +68,10 @@ const T = {
     toHockney: "☀ Hockney", toHockneyTitle: "Switch to colours inspired by David Hockney", toDark: "☾ Dark", toDarkTitle: "Switch to the dark look",
     comingChip: "🗓 Coming soon", comingCount: (n) => `${n} films coming soon to MUBI`,
     comingFrom: (d) => `On MUBI from ${d}`, comingShort: (d) => `From ${d}`, comingFromWord: "From",
-    comingNote: "Every film announced as coming soon to MUBI, by date. Search and filters don't apply here.",
+    comingNote: "Every film announced as coming soon to MUBI, by date. Use the search bar to search within them.",
+    noAddsYet: (d) => `No new films yet: tracking the catalogues started on ${d}. From the next daily update, every film that arrives on MUBI will show up here.`,
+    noRemovalsYet: (d) => `Nothing has left yet: tracking started on ${d}. Films that leave a catalogue will show up here from the next update.`,
+    watchlistEmpty: "Your watchlist is empty. To add a film, open it and press \"Add to watchlist\".",
     comingEmpty: "No films have been announced as coming soon right now.", alreadyOn: (n) => `Already on MUBI in ${n} ${n === 1 ? "country" : "countries"}`,
     smartBtn: "✨ Smart search", smartPh: "Describe the film you're looking for, in your own words…",
     smartLoading: (p) => `Loading the smart search model${p != null ? ` · ${p}%` : "…"} (once, about 120MB)`,
@@ -304,8 +310,7 @@ function bind() {
     if (panel.classList.contains("open") && !panel.contains(e.target) && e.target.id !== "toggleFilters") panel.classList.remove("open");
   });
   $("#grid").addEventListener("click", (e) => { const c = e.target.closest(".card, .cs-row"); if (c) openDetail(+c.dataset.id); });
-  // typing a search leaves the coming-soon view
-  $("#q").addEventListener("input", () => { if (S.coming) { S.coming = false; syncControls(); } });
+
   $("#detail").addEventListener("click", (e) => { if (e.target.matches("[data-close]") || e.target === $("#detail")) $("#detail").close(); });
   $("#lbImport").addEventListener("change", importLetterboxd);
   $("#detail").addEventListener("close", () => { const fr = $("#detailBody .trailer-frame"); if (fr) fr.remove(); });
@@ -377,6 +382,7 @@ function run(writeHash = true) {
     $("#count").textContent = t("smartResults", num(results.length));
     $("#closeFilters").textContent = t("showN", num(results.length));
     $("#empty").hidden = results.length > 0;
+    $("#empty").textContent = t("empty");
     $("#grid").innerHTML = ""; shown = 0; renderMore();
     if (writeHash) writeHashState();
     return;
@@ -391,6 +397,7 @@ function run(writeHash = true) {
   else { const key = by[S.sort] || by.added; results.sort((a, b) => { const x = key(a), y = key(b); return x < y ? 1 : x > y ? -1 : (b.ir ?? 0) - (a.ir ?? 0); }); }
 
   $("#count").textContent = S.coming ? t("comingCount", num(results.length)) : t("films", num(results.length));
+  $("#empty").textContent = emptyMessage();
   $("#closeFilters").textContent = t("showN", num(results.length));
   $("#empty").hidden = results.length > 0;
   $("#grid").innerHTML = "";
@@ -401,12 +408,13 @@ function run(writeHash = true) {
 
 // Coming soon: its own view, every announced film by date (MubiMap style), independent of search/filters
 function renderComing() {
-  results = FILMS.filter((f) => f.cs).sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
+  const q = norm(S.q);
+  results = FILMS.filter((f) => f.cs && (!q || f._s.includes(q))).sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
   shown = results.length;
   $("#count").textContent = t("comingCount", num(results.length));
   $("#closeFilters").textContent = t("showN", num(results.length));
   $("#empty").hidden = results.length > 0;
-  $("#empty").textContent = results.length ? "" : t("comingEmpty");
+  $("#empty").textContent = results.length ? "" : S.q.trim() ? t("empty") : t("comingEmpty");
   $("#grid").innerHTML = `<p class="cs-note">${esc(t("comingNote"))}</p>` + results.map((f) => {
     const rating = f.ir ? `<span class="score">★ ${f.ir.toFixed(1)}</span>` : f.tr ? `<span class="score">★ ${f.tr.toFixed(1)}</span>` : "";
     const orig = UI === "he" && f.ht ? f.t : f.ot && f.ot !== f.t ? f.ot : "";
@@ -421,6 +429,16 @@ function renderComing() {
       <span class="cs-when">${esc(t("comingFromWord"))}<strong>${esc(fmtDayMonth(f.cs))}</strong></span>
     </button>`;
   }).join("");
+}
+
+// why a view is empty: tracking only just started, an empty watchlist, or simply no match
+function emptyMessage() {
+  const started = fmtDate(Object.values(DATA.region_baseline || {}).sort()[0] || DATA.data_date);
+  const base = DATA.region_baseline || {};
+  if (S.added && !FILMS.some((f) => Object.entries(f.av).some(([c, d]) => d > (base[c] || "")))) return t("noAddsYet", started);
+  if (S.removed && !FILMS.some((f) => Object.keys(f.rm).length)) return t("noRemovalsYet", started);
+  if (S.watchlistOnly && !watchlist.size) return t("watchlistEmpty");
+  return t("empty");
 }
 
 function renderMore() {

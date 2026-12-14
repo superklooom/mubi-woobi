@@ -330,7 +330,7 @@ def match_tmdb(tmdb, row, films, today):
             if row["year"] and y.isdigit() and abs(int(y) - row["year"]) > 1:
                 continue
             fid = cand["id"]
-            if fid not in films:
+            if fid not in films or "trailer" not in films[fid]:
                 m = tmdb.get(f"/movie/{fid}", language="en-US", append_to_response="credits,external_ids,translations,videos", include_video_language=VIDEO_LANGS)
                 if not m:
                     continue
@@ -339,7 +339,7 @@ def match_tmdb(tmdb, row, films, today):
                 parsed = films[fid]
             # surnames only: "Andrey" vs "Andrei", missing middle names etc.
             if not want or want & {surname(d) for d in parsed.get("directors", [])}:
-                films.setdefault(fid, parsed)
+                films[fid] = {**films.get(fid, {}), **parsed}
                 return fid
     return None
 
