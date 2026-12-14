@@ -304,7 +304,8 @@ def parse_coming_soon(page, today):
 
 def match_tmdb(tmdb, row, films, today):
     """Find the TMDB id for a coming-soon row (title + year, confirmed by director). Adds metadata to films."""
-    want_dir = _norm(row["director"])
+    surname = lambda name: (_norm(name).split() or [""])[-1]
+    want = {surname(d) for d in (row["director"] or "").split(",") if d.strip()}
     tries = [dict(primary_release_year=row["year"])] if row["year"] else []
     tries.append({})
     for extra in tries:
@@ -321,8 +322,8 @@ def match_tmdb(tmdb, row, films, today):
                 parsed = parse_movie(m, today)
             else:
                 parsed = films[fid]
-            dirs = [_norm(d) for d in parsed.get("directors", [])]
-            if not want_dir or any(want_dir in d or d in want_dir for d in dirs):
+            # surnames only: "Andrey" vs "Andrei", missing middle names etc.
+            if not want or want & {surname(d) for d in parsed.get("directors", [])}:
                 films.setdefault(fid, parsed)
                 return fid
     return None
