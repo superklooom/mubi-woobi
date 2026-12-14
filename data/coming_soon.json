@@ -1,0 +1,206 @@
+{
+ "fetched": "2026-12-14",
+ "source": "https://mubimap.com/coming-soon-to-mubi/",
+ "films": [
+  {
+   "title": "The Lighthouse",
+   "year": 2019,
+   "director": "Robert Eggers",
+   "date": "2026-12-15",
+   "url": "https://mubimap.com/film/the-lighthouse/",
+   "tmdb_id": 503919
+  },
+  {
+   "title": "The Witch",
+   "year": 2015,
+   "director": "Robert Eggers",
+   "date": "2026-12-15",
+   "url": "https://mubimap.com/film/the-witch/",
+   "tmdb_id": 310131
+  },
+  {
+   "title": "Two Seasons, Two Strangers",
+   "year": 2025,
+   "director": "Sho Miyake",
+   "date": "2026-12-17",
+   "url": "https://mubimap.com/film/two-seasons-two-strangers/",
+   "tmdb_id": 1462735
+  },
+  {
+   "title": "Incendies",
+   "year": 2010,
+   "director": "Denis Villeneuve",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/incendies/",
+   "tmdb_id": 46738
+  },
+  {
+   "title": "Christmas Eve in Miller’s Point",
+   "year": 2024,
+   "director": "Tyler Taormina",
+   "date": "2026-12-23",
+   "url": "https://mubimap.com/film/christmas-eve-in-miller-s-point/",
+   "tmdb_id": 1073650
+  },
+  {
+   "title": "Fatherland",
+   "year": 2026,
+   "director": "Paweł Pawlikowski",
+   "date": "2026-12-25",
+   "url": "https://mubimap.com/film/fatherland/",
+   "tmdb_id": 1437696
+  },
+  {
+   "title": "A Bigger Splash",
+   "year": 1973,
+   "director": "Jack Hazan",
+   "date": "2026-12-25",
+   "url": "https://mubimap.com/film/a-bigger-splash-1973/",
+   "tmdb_id": 142195
+  },
+  {
+   "title": "Michael",
+   "year": 2011,
+   "director": "Markus Schleinzer",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/michael/",
+   "tmdb_id": 78604
+  },
+  {
+   "title": "Greek Pete",
+   "year": 2009,
+   "director": "Andrew Haigh",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/greek-pete/",
+   "tmdb_id": 44358
+  },
+  {
+   "title": "The Seventh Continent",
+   "year": 1989,
+   "director": "Michael Haneke",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/the-seventh-continent/",
+   "tmdb_id": 32761
+  },
+  {
+   "title": "Kaili Blues",
+   "year": 2015,
+   "director": "Bi Gan",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/kaili-blues/",
+   "tmdb_id": 362178
+  },
+  {
+   "title": "Green Room",
+   "year": 2015,
+   "director": "Jeremy Saulnier",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/green-room/",
+   "tmdb_id": 313922
+  },
+  {
+   "title": "The Paperboy",
+   "year": 2012,
+   "director": "Lee Daniels",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/the-paperboy/",
+   "tmdb_id": 82390
+  },
+  {
+   "title": "Somersault",
+   "year": 2004,
+   "director": "Cate Shortland",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/somersault/",
+   "tmdb_id": 16605
+  },
+  {
+   "title": "The Return",
+   "year": 2003,
+   "director": "Andrey Zvyagintsev",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/the-return/",
+   "tmdb_id": null
+  },
+  {
+   "title": "Barbara Forever",
+   "year": 2026,
+   "director": "Brydie O'Connor",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/barbara-forever/",
+   "tmdb_id": 1596326
+  },
+  {
+   "title": "History Lessons",
+   "year": 2000,
+   "director": "Barbara Hammer",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/history-lessons/",
+   "tmdb_id": 201920
+  },
+  {
+   "title": "Tender Fictions",
+   "year": 1995,
+   "director": "Barbara Hammer",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/tender-fictions/",
+   "tmdb_id": 223501
+  },
+  {
+   "title": "No No Nooky T.V.",
+   "year": 1987,
+   "director": "Barbara Hammer",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/no-no-nooky-t-v/",
+   "tmdb_id": 489179
+  },
+  {
+   "title": "Women I Love",
+   "year": 1976,
+   "director": "Barbara Hammer",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/women-i-love/",
+   "tmdb_id": 371688
+  },
+  {
+   "title": "Superdyke",
+   "year": 1975,
+   "director": "Barbara Hammer",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/superdyke/",
+   "tmdb_id": 373110
+  },
+  {
+   "title": "Dyketactics",
+   "year": 1974,
+   "director": "Barbara Hammer",
+   "date": "2027-01-07",
+   "url": "https://mubimap.com/film/dyketactics/",
+   "tmdb_id": 258907
+  },
+  {
+   "title": "La bola negra",
+   "year": 2026,
+   "director": "Javier Ambrossi, Javier Calvo",
+   "date": "2027-01-08",
+   "url": "https://mubimap.com/film/la-bola-negra/",
+   "tmdb_id": 1422041
+  },
+  {
+   "title": "Minotaur",
+   "year": 2026,
+   "director": "Andrey Zvyagintsev",
+   "date": "2027-01-22",
+   "url": "https://mubimap.com/film/minotaur-2026/",
+   "tmdb_id": null
+  },
+  {
+   "title": "Nuisance Bear",
+   "year": 2026,
+   "director": "Jack Weisman, Gabriela Osio Vanden",
+   "date": "2027-02-04",
+   "url": "https://mubimap.com/film/nuisance-bear/",
+   "tmdb_id": 1595210
+  }
+ ]
+}
