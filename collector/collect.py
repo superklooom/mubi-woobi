@@ -428,6 +428,8 @@ def update_omdb(films, wanted_ids, today):
                 mc = int(rating["Value"].split("/")[0])
         f = films[fid]
         f["rt"], f["mc"], f["omdb_checked"] = rt, mc, today
+        if not f.get("runtime") and re.match(r"^\d+ min$", res.get("Runtime") or ""):
+            f["runtime"] = int(res["Runtime"].split()[0])   # TMDB had no runtime: take OMDb's
         done += 1
         found += rt is not None
         time.sleep(0.15)
@@ -559,7 +561,7 @@ def export_site(films, periods, state):
             "y": f.get("year"), "rt": f.get("runtime"), "ol": f.get("original_language"),
             "l": f.get("languages"), "pc": f.get("production_countries"), "g": f.get("genres"),
             "d": f.get("directors"), "c": f.get("cast"), "p": f.get("poster_path"),
-            "tr": f.get("tmdb_rating"), "tv": f.get("tmdb_votes"), "rt": f.get("rt"), "mc": f.get("mc"),
+            "tr": f.get("tmdb_rating"), "tv": f.get("tmdb_votes"), "tm": f.get("rt"), "mc": f.get("mc"),
             "im": f.get("imdb_id"), "ir": f.get("imdb_rating"), "iv": f.get("imdb_votes"),
             "av": av, "rm": rm,
         })

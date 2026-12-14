@@ -393,7 +393,7 @@ function run(writeHash = true) {
     if ((rmin > 0 || rmax < 9999) && (!f.rt || f.rt < rmin || f.rt > rmax)) return false;
     if (imin && !(f.ir >= imin)) return false;
     if (tmin && !(f.tr >= tmin)) return false;
-    if (rtmin && !(f.rt >= rtmin)) return false;
+    if (rtmin && !(f.tm >= rtmin)) return false;
     if (S.unwatched && watched.has(f.id)) return false;
     if (S.watchlistOnly && !watchlist.has(f.id)) return false;
     return true;
@@ -414,7 +414,7 @@ function run(writeHash = true) {
   }
   const by = {
     added: (f) => (S.removed ? lastRemoval(f, cc) : newestAdd(f, cc)) || "0",
-    imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, rt: (f) => f.rt ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
+    imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, rt: (f) => f.tm ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
     countries: (f) => f._n,
   };
   if (S.coming) results.sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
@@ -448,7 +448,7 @@ function renderComing() {
       <span class="cs-body">
         <span class="cs-title" dir="auto">${esc(titleOf(f))}</span>
         ${orig ? `<span class="cs-orig" dir="auto">${esc(orig)}</span>` : ""}
-        <span class="cs-meta">${[f.y, (f.d || []).join(", ")].filter(Boolean).map(esc).join(" · ")}${rating ? " · " + rating : ""}</span>
+        <span class="cs-meta">${[f.y, f.rt ? `${f.rt} ${t("min")}` : null, (f.d || []).join(", ")].filter(Boolean).map(esc).join(" · ")}${rating ? " · " + rating : ""}</span>
         ${f._n ? `<span class="cs-already">${esc(t("alreadyOn", f._n))}</span>` : ""}
       </span>
       <span class="cs-when">${esc(t("comingFromWord"))}<strong>${esc(fmtDayMonth(f.cs))}</strong></span>
@@ -478,9 +478,9 @@ function renderMore() {
       <div class="poster">${f.p ? `<img loading="lazy" src="${IMG}w342${f.p}" alt="">` : `<div class="ph">${esc(f.ot || f.t)}</div>`}
         <div class="badges">${info}${flag}</div></div>
       <h3 dir="auto">${esc(titleOf(f))}</h3>
-      <div class="sub">${[f.y, (f.d || [])[0]].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="sub">${[f.y, f.rt ? `${f.rt} ${t("min")}` : null, (f.d || [])[0]].filter(Boolean).map(esc).join(" · ")}</div>
       ${f.cs ? `<div class="cs-date">${esc(t("comingShort", fmtDayMonth(f.cs)))}</div>` : ""}
-      <div class="rate">${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b></span>` : ""}${f.rt != null ? `<span title="Rotten Tomatoes">🍅 <b class="score">${f.rt}%</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
+      <div class="rate">${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b></span>` : ""}${f.tm != null ? `<span title="Rotten Tomatoes">🍅 <b class="score">${f.tm}%</b></span>` : ""}</div>
     </button>`;
   }).join("");
   $("#grid").insertAdjacentHTML("beforeend", html);
@@ -525,7 +525,7 @@ function renderDetail(f) {
         ${f.y ? `<span><b>${f.y}</b></span>` : ""}${f.rt ? `<span><b>${f.rt}</b> ${t("min")}</span>` : ""}
         ${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b> (${num(f.iv || 0)})</span>` : ""}
         ${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
-        ${f.rt != null ? `<span>Rotten Tomatoes 🍅 <b class="score">${f.rt}%</b></span>` : ""}
+        ${f.tm != null ? `<span>Rotten Tomatoes 🍅 <b class="score">${f.tm}%</b></span>` : ""}
         ${f.mc != null ? `<span>Metacritic <b class="score">${f.mc}</b></span>` : ""}
       </div>
       ${f.cs ? `<div class="soon-banner">${esc(t("comingFrom", fmtDate(f.cs)))}</div>` : ""}
@@ -746,8 +746,8 @@ function relatedHtml(f) {
     <div class="related">${g.films.map(([x, note]) => `<button class="rel" type="button" data-rel="${x.id}">
       ${x.p ? `<img loading="lazy" src="${IMG}w154${x.p}" alt="">` : `<span class="rel-ph">${esc(x.ot || x.t)}</span>`}
       <span class="rel-t" dir="auto">${esc(titleOf(x))}</span>
-      <span class="rel-m">${[x.y, note].filter(Boolean).map(esc).join(" · ")}</span>
-      ${x.ir || x.tr || x.rt != null ? `<span class="rel-r">${x.ir ? `<span dir="ltr">IMDb <b class="score">${x.ir.toFixed(1)}</b></span>` : ""}${x.tr ? `<span dir="ltr">TMDB <b class="score">${x.tr.toFixed(1)}</b></span>` : ""}${x.rt != null ? `<span dir="ltr">🍅 <b class="score">${x.rt}%</b></span>` : ""}</span>` : ""}
+      <span class="rel-m">${[x.y, x.rt ? `${x.rt} ${t("min")}` : null, note].filter(Boolean).map(esc).join(" · ")}</span>
+      ${x.ir || x.tr || x.tm != null ? `<span class="rel-r">${x.ir ? `<span dir="ltr">IMDb <b class="score">${x.ir.toFixed(1)}</b></span>` : ""}${x.tr ? `<span dir="ltr">TMDB <b class="score">${x.tr.toFixed(1)}</b></span>` : ""}${x.tm != null ? `<span dir="ltr">🍅 <b class="score">${x.tm}%</b></span>` : ""}</span>` : ""}
       ${x.av[mine] ? `<span class="rel-mine">${esc(t("inMine", country(mine)))}</span>` : ""}
     </button>`).join("")}</div>`).join("");
 }

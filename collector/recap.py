@@ -225,7 +225,8 @@ def coming_row(r, films, current, site_url, is_new):
     badge = (f'<span style="background:#e8f7ee;color:#1d7a44;border:1px solid #bfe6cf;border-radius:999px;padding:1px 8px;'
              f'font-size:11.5px;font-weight:700;margin-left:6px">New</span>') if is_new else ""
     if f:
-        meta = " · ".join(e(x) for x in [f.get("year"), ", ".join(f.get("directors", [])[:2]) or None] if x)
+        meta = " · ".join(e(x) for x in [f.get("year"), f'{f["runtime"]} min' if f.get("runtime") else None,
+                                             ", ".join(f.get("directors", [])[:2]) or None] if x)
         n_now = len(current.get(f["id"], ()))
         already = f'<div style="color:#1d7a44;font-size:12.5px">Already on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</div>' if n_now else ""
         body = f'''{title_block(f, 17)}{badge}
