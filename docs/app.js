@@ -681,6 +681,8 @@ function openFromHash(id = +new URLSearchParams(location.hash.slice(1)).get("fil
 }
 
 // ---------- reviews by chosen Letterboxd members
+// personal headings for particular members (by Letterboxd username)
+const REVIEW_TITLES = { lassewjensen: { he: "מה אמר לסה הגדול?", en: "What did Lasse say?" } };
 function stars(r) {
   if (r == null) return "";
   return "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "");
@@ -696,7 +698,7 @@ function reviewsHtml(f) {
         : `<div class="rv-text" dir="auto">${v.x.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
       : `<p class="muted rv-only">${esc(t(v.r != null ? "ratedOnly" : "watchedOnly"))}</p>`;
     return `<div class="review">
-      <div class="rv-head"><span class="rv-name">${esc(v.x ? t("saidTitle", v.u) : t("onLbTitle", v.u))}</span>${v.r != null ? `<span class="rv-stars" title="${v.r}/5">${stars(v.r)}</span>` : ""}</div>
+      <div class="rv-head"><span class="rv-name">${esc(v.x ? REVIEW_TITLES[v.un]?.[UI] || t("saidTitle", v.u) : t("onLbTitle", v.u))}</span>${v.r != null ? `<span class="rv-stars" title="${v.r}/5">${stars(v.r)}</span>` : ""}</div>
       ${meta ? `<div class="rv-meta">${meta}</div>` : ""}
       ${body}
       ${v.l ? `<a class="rv-link" href="${esc(v.l)}" target="_blank" rel="noopener">${esc(t("onLb"))} ↗</a>` : ""}
