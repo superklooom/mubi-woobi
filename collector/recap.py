@@ -155,6 +155,8 @@ def ratings(f):
         parts.append(f"IMDb {f['imdb_rating']:.1f}")
     if f.get("tmdb_rating"):
         parts.append(f"TMDB {f['tmdb_rating']:.1f}")
+    if f.get("rt") is not None:
+        parts.append(f"Rotten Tomatoes {f['rt']}%")
     return "".join(f'<span style="display:inline-block;background:#fff4d6;color:#7a5600;border:1px solid #f3d27a;'
                    f'border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700;margin:0 6px 0 0">★ {e(p)}</span>'
                    for p in parts)

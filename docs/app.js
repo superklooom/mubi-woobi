@@ -41,7 +41,7 @@ const T = {
     yearFrom: "משנת", yearTo: "עד שנת", rtMin: "אורך מינ׳ (דק׳)", rtMax: "אורך מקס׳", imdbMin: "IMDb מינימום", tmdbMin: "TMDB מינימום",
     ours: "שלנו", onlyUnwatched: "רק סרטים שלא נצפו", onlyWatchlist: "רק מרשימת הצפייה",
     lbImport: "ייבוא היסטוריית צפייה מ־Letterboxd (watched.csv)", reset: "ניקוי כל המסננים", sort: "מיון",
-    sortAdded: "נוספו לאחרונה", sortImdb: "דירוג IMDb", sortTmdb: "דירוג TMDB", sortYearDesc: "שנה (חדש לישן)",
+    sortAdded: "נוספו לאחרונה", sortImdb: "דירוג IMDb", sortTmdb: "דירוג TMDB", sortRt: "Rotten Tomatoes", rtMinPct: "Rotten Tomatoes מינימום (%)", sortYearDesc: "שנה (חדש לישן)",
     sortYearAsc: "שנה (ישן לחדש)", sortCountries: "מספר מדינות זמינות", sortTitle: "שם",
     empty: "לא נמצאו סרטים שמתאימים לחיפוש.", close: "סגירה",
     films: (n) => `${n} סרטים`, showN: (n) => `הצגת ${n} סרטים`,
@@ -92,7 +92,7 @@ const T = {
     yearFrom: "From year", yearTo: "To year", rtMin: "Min length (min)", rtMax: "Max length", imdbMin: "Min IMDb", tmdbMin: "Min TMDB",
     ours: "Ours", onlyUnwatched: "Only films we haven't watched", onlyWatchlist: "Only our watchlist",
     lbImport: "Import watch history from Letterboxd (watched.csv)", reset: "Clear all filters", sort: "Sort",
-    sortAdded: "Recently added", sortImdb: "IMDb rating", sortTmdb: "TMDB rating", sortYearDesc: "Year (newest first)",
+    sortAdded: "Recently added", sortImdb: "IMDb rating", sortTmdb: "TMDB rating", sortRt: "Rotten Tomatoes", rtMinPct: "Min Rotten Tomatoes (%)", sortYearDesc: "Year (newest first)",
     sortYearAsc: "Year (oldest first)", sortCountries: "Number of countries", sortTitle: "Title",
     empty: "No films match your search.", close: "Close",
     films: (n) => `${n} films`, showN: (n) => `Show ${n} films`,
@@ -154,7 +154,7 @@ const watchlist = new Set(store.get("watchlist", []));
 
 // ---------- state
 const DEFAULTS = { q: "", availIn: "", notInMine: false, added: "", removed: false, prodCountry: "", historic: true, lang: "",
-  genre: "", director: "", actor: "", yearFrom: "", yearTo: "", rtMin: "", rtMax: "", imdbMin: "", tmdbMin: "",
+  genre: "", director: "", actor: "", yearFrom: "", yearTo: "", rtMin: "", rtMax: "", imdbMin: "", tmdbMin: "", rtMinPct: "",
   unwatched: false, watchlistOnly: false, sort: "added", smart: false, coming: false };
 let S = { ...DEFAULTS };
 let mine = store.get("myCountry", "DK");
@@ -370,7 +370,7 @@ function run(writeHash = true) {
   const cc = S.availIn;
   const prod = S.prodCountry ? new Set([S.prodCountry, ...(S.historic ? PREDECESSORS[S.prodCountry] || [] : [])]) : null;
   const yf = +S.yearFrom || 0, yt = +S.yearTo || 9999, rmin = +S.rtMin || 0, rmax = +S.rtMax || 9999;
-  const imin = +S.imdbMin || 0, tmin = +S.tmdbMin || 0;
+  const imin = +S.imdbMin || 0, tmin = +S.tmdbMin || 0, rtmin = +S.rtMinPct || 0;
   const since = S.added ? daysAgo(+S.added) : "";
   const removedSince = daysAgo(60);
 
@@ -393,6 +393,7 @@ function run(writeHash = true) {
     if ((rmin > 0 || rmax < 9999) && (!f.rt || f.rt < rmin || f.rt > rmax)) return false;
     if (imin && !(f.ir >= imin)) return false;
     if (tmin && !(f.tr >= tmin)) return false;
+    if (rtmin && !(f.rt >= rtmin)) return false;
     if (S.unwatched && watched.has(f.id)) return false;
     if (S.watchlistOnly && !watchlist.has(f.id)) return false;
     return true;
@@ -413,7 +414,7 @@ function run(writeHash = true) {
   }
   const by = {
     added: (f) => (S.removed ? lastRemoval(f, cc) : newestAdd(f, cc)) || "0",
-    imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
+    imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, rt: (f) => f.rt ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
     countries: (f) => f._n,
   };
   if (S.coming) results.sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
@@ -479,7 +480,7 @@ function renderMore() {
       <h3 dir="auto">${esc(titleOf(f))}</h3>
       <div class="sub">${[f.y, (f.d || [])[0]].filter(Boolean).map(esc).join(" · ")}</div>
       ${f.cs ? `<div class="cs-date">${esc(t("comingShort", fmtDayMonth(f.cs)))}</div>` : ""}
-      <div class="rate">${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
+      <div class="rate">${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b></span>` : ""}${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b></span>` : ""}${f.rt != null ? `<span title="Rotten Tomatoes">🍅 <b class="score">${f.rt}%</b></span>` : ""}${f.rt ? `<span>${f.rt} ${t("min")}</span>` : ""}</div>
     </button>`;
   }).join("");
   $("#grid").insertAdjacentHTML("beforeend", html);
@@ -524,6 +525,8 @@ function renderDetail(f) {
         ${f.y ? `<span><b>${f.y}</b></span>` : ""}${f.rt ? `<span><b>${f.rt}</b> ${t("min")}</span>` : ""}
         ${f.ir ? `<span>IMDb <b class="score">${f.ir.toFixed(1)}</b> (${num(f.iv || 0)})</span>` : ""}
         ${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
+        ${f.rt != null ? `<span>Rotten Tomatoes 🍅 <b class="score">${f.rt}%</b></span>` : ""}
+        ${f.mc != null ? `<span>Metacritic <b class="score">${f.mc}</b></span>` : ""}
       </div>
       ${f.cs ? `<div class="soon-banner">${esc(t("comingFrom", fmtDate(f.cs)))}</div>` : ""}
       ${!f.cs && f.na ? `<div class="arrived-line">${esc(t("arrivedOn", fmtDate(f.na)))}</div>` : ""}
@@ -744,7 +747,7 @@ function relatedHtml(f) {
       ${x.p ? `<img loading="lazy" src="${IMG}w154${x.p}" alt="">` : `<span class="rel-ph">${esc(x.ot || x.t)}</span>`}
       <span class="rel-t" dir="auto">${esc(titleOf(x))}</span>
       <span class="rel-m">${[x.y, note].filter(Boolean).map(esc).join(" · ")}</span>
-      ${x.ir || x.tr ? `<span class="rel-r">${x.ir ? `<span dir="ltr">IMDb <b class="score">${x.ir.toFixed(1)}</b></span>` : ""}${x.tr ? `<span dir="ltr">TMDB <b class="score">${x.tr.toFixed(1)}</b></span>` : ""}</span>` : ""}
+      ${x.ir || x.tr || x.rt != null ? `<span class="rel-r">${x.ir ? `<span dir="ltr">IMDb <b class="score">${x.ir.toFixed(1)}</b></span>` : ""}${x.tr ? `<span dir="ltr">TMDB <b class="score">${x.tr.toFixed(1)}</b></span>` : ""}${x.rt != null ? `<span dir="ltr">🍅 <b class="score">${x.rt}%</b></span>` : ""}</span>` : ""}
       ${x.av[mine] ? `<span class="rel-mine">${esc(t("inMine", country(mine)))}</span>` : ""}
     </button>`).join("")}</div>`).join("");
 }

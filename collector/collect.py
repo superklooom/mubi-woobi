@@ -27,7 +27,10 @@ import io
 import json
 import os
 import sys
+import time
 import traceback
+import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -49,6 +52,8 @@ COMING_URL = "https://mubimap.com/coming-soon-to-mubi/"
 NEW_FILE = DATA / "new_arrivals.json"
 NEW_URL = "https://mubimap.com/new-on-mubi/"
 NEW_KEEP_DAYS = 120
+OMDB_DAILY = 900          # free OMDb key: 1,000 requests a day
+OMDB_REFRESH_DAYS = 60
 CRITICS_USERS = DATA / "letterboxd_users.txt"
 CRITICS_FILE = DATA / "letterboxd_reviews.json"
 UA = "mubi-woobi personal site (github.com/superklooom/mubi-woobi)"
@@ -228,7 +233,7 @@ def enrich(tmdb, films, ids, today):
                 continue
             old = films.get(fid, {})
             new = parse_movie(m, today)
-            for k in ("imdb_rating", "imdb_votes"):
+            for k in ("imdb_rating", "imdb_votes", "rt", "mc", "omdb_checked"):
                 if k in old:
                     new[k] = old[k]
             films[fid] = new
@@ -389,6 +394,46 @@ def update_new_arrivals(tmdb, films, today):
     return len(rows), unmatched
 
 
+# ---------------------------------------------------------------- Rotten Tomatoes + Metacritic (via OMDb)
+
+def update_omdb(films, wanted_ids, today):
+    """Tomatometer and Metascore for films on MUBI (and coming soon). A few hundred a day until all are done."""
+    key = os.environ.get("OMDB_API_KEY", "").strip()
+    if not key:
+        return None
+    stale = (dt.date.fromisoformat(today) - dt.timedelta(days=OMDB_REFRESH_DAYS)).isoformat()
+    todo = [i for i in wanted_ids if i in films and films[i].get("imdb_id") and films[i].get("omdb_checked", "") < stale]
+    todo.sort(key=lambda i: (films[i].get("omdb_checked") is not None, films[i].get("omdb_checked", "")))  # never-checked first
+    done = found = 0
+    for fid in todo[:OMDB_DAILY]:
+        url = f"https://www.omdbapi.com/?i={films[fid]['imdb_id']}&apikey={urllib.parse.quote(key)}&tomatoes=true"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20) as r:
+                res = json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 401:  # bad key or daily limit reached: try again tomorrow
+                print(f"  ! OMDb: {e.read()[:120]!r}")
+                break
+            continue
+        except Exception:
+            continue
+        if res.get("Response") == "False" and "limit" in (res.get("Error") or "").lower():
+            print("  ! OMDb daily limit reached")
+            break
+        rt = mc = None
+        for rating in res.get("Ratings") or []:
+            if rating.get("Source") == "Rotten Tomatoes" and rating.get("Value", "").endswith("%"):
+                rt = int(rating["Value"].rstrip("%"))
+            elif rating.get("Source") == "Metacritic" and "/" in rating.get("Value", ""):
+                mc = int(rating["Value"].split("/")[0])
+        f = films[fid]
+        f["rt"], f["mc"], f["omdb_checked"] = rt, mc, today
+        done += 1
+        found += rt is not None
+        time.sleep(0.15)
+    return done, found, max(0, len(todo) - done)
+
+
 # ---------------------------------------------------------------- Letterboxd reviews (public RSS of chosen members)
 
 def _xml_text(el, tag, ns):
@@ -514,7 +559,7 @@ def export_site(films, periods, state):
             "y": f.get("year"), "rt": f.get("runtime"), "ol": f.get("original_language"),
             "l": f.get("languages"), "pc": f.get("production_countries"), "g": f.get("genres"),
             "d": f.get("directors"), "c": f.get("cast"), "p": f.get("poster_path"),
-            "tr": f.get("tmdb_rating"), "tv": f.get("tmdb_votes"),
+            "tr": f.get("tmdb_rating"), "tv": f.get("tmdb_votes"), "rt": f.get("rt"), "mc": f.get("mc"),
             "im": f.get("imdb_id"), "ir": f.get("imdb_rating"), "iv": f.get("imdb_votes"),
             "av": av, "rm": rm,
         })
@@ -645,6 +690,17 @@ def main():
                 print(f"IMDb ratings: {add_imdb_ratings(films)} matched")
             except Exception as e:
                 print(f"  ! IMDb ratings skipped: {e}")
+
+        try:
+            coming_ids = {r["tmdb_id"] for r in json.loads(COMING_FILE.read_text(encoding="utf-8")).get("films", [])
+                          if r.get("tmdb_id")} if COMING_FILE.exists() else set()
+            res = update_omdb(films, current_ids | coming_ids, today)
+            if res is None:
+                print("Rotten Tomatoes: no OMDB_API_KEY secret yet, skipped")
+            else:
+                print(f"Rotten Tomatoes: {res[0]} films checked, {res[1]} with a Tomatometer, {res[2]} still to do")
+        except Exception as e:
+            print(f"  ! Rotten Tomatoes skipped: {e}")
 
         state["regions"] = sorted(set(state.get("regions", [])) | set(seen))
         state["provider_ids"] = provider_ids
