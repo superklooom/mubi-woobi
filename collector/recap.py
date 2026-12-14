@@ -100,16 +100,25 @@ def build(today, site_url, simulate_new=0):
 
     upcoming = [r for r in coming.get("films", []) if r["date"] >= today]
     upcoming.sort(key=lambda r: (r["date"], r["title"]))
-    sent = set(json.loads(EMAIL_STATE.read_text(encoding="utf-8")).get("coming_sent", [])) if EMAIL_STATE.exists() else None
+    # what the last sent e-mail already told: {film: date}. Older state files kept a plain list of films.
+    prev = json.loads(EMAIL_STATE.read_text(encoding="utf-8")).get("coming_sent") if EMAIL_STATE.exists() else None
     key = lambda r: str(r.get("tmdb_id") or r["url"])
-    newly_announced = {key(r) for r in upcoming} - sent if sent is not None else set()
+    if isinstance(prev, list):
+        prev = {k: None for k in prev}
+    if prev is None:
+        newly_announced, date_changed = set(), set()
+    else:
+        newly_announced = {key(r) for r in upcoming} - set(prev)
+        date_changed = {key(r) for r in upcoming if prev.get(key(r)) not in (None, r["date"])}
 
-    html_body = render(today, site_url, films, current, new, new_list, upcoming, newly_announced)
+    html_body = render(today, site_url, films, current, new, new_list, upcoming, newly_announced | date_changed)
     n_new = len(new_list)
     subject = (f"MUBI Recap · {en_date(today)}: "
                + (f"{n_new} new films" if n_new != 1 else "1 new film") + f" · {len(upcoming)} coming soon")
     text = plain_text(today, site_url, films, new, new_list, upcoming)
-    return subject, html_body, text, [key(r) for r in upcoming]
+    has_news = bool(new_list or newly_announced or date_changed)
+    print(f"news: {len(new_list)} new films, {len(newly_announced)} newly announced, {len(date_changed)} date changes")
+    return subject, html_body, text, {key(r): r["date"] for r in upcoming}, has_news
 
 
 # ---------------------------------------------------------------- rendering (e-mail safe: tables + inline styles)
@@ -204,7 +213,7 @@ def coming_row(r, films, current, site_url, is_new):
       <div style="color:{MUTED};font-size:11.5px">{DAYS[dt.date.fromisoformat(r["date"]).weekday()]}</div>
       <div style="background:{ACCENT};color:{INK};border-radius:8px;padding:6px 8px;font-weight:800;font-size:15px;margin-top:3px">{e(en_date(r["date"]))}</div></td>'''
     badge = (f'<span style="background:#e8f7ee;color:#1d7a44;border:1px solid #bfe6cf;border-radius:999px;padding:1px 8px;'
-             f'font-size:11.5px;font-weight:700;margin-left:6px">Newly announced</span>') if is_new else ""
+             f'font-size:11.5px;font-weight:700;margin-left:6px">New</span>') if is_new else ""
     if f:
         meta = " · ".join(e(x) for x in [f.get("year"), ", ".join(f.get("directors", [])[:2]) or None] if x)
         n_now = len(current.get(f["id"], ()))
@@ -251,7 +260,7 @@ def render(today, site_url, films, current, new, new_list, upcoming, newly_annou
     <div style="color:#c9c5bd;font-size:14px;margin-top:4px">{e(en_date(today, weekday=True, year=True))}</div>
     <div style="margin-top:14px">
       <span style="display:inline-block;background:{ACCENT};color:{INK};border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;margin:0 6px 6px 0">{len(new_list)} new today</span>
-      <span style="display:inline-block;border:1px solid {ACCENT};color:{ACCENT};border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;margin:0 6px 6px 0">{len(upcoming)} coming soon{f" · {n_ann} newly announced" if n_ann else ""}</span>
+      <span style="display:inline-block;border:1px solid {ACCENT};color:{ACCENT};border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;margin:0 6px 6px 0">{len(upcoming)} coming soon{f" · {n_ann} new or updated" if n_ann else ""}</span>
     </div>
   </td></tr>
   {section("New on MUBI today", "JUST ARRIVED · ALL COUNTRIES")}
@@ -318,13 +327,19 @@ def main():
         print(f"Skipping: {now:%H:%M} Copenhagen, last sent {est.get('last_sent')}")
         return
 
-    subject, html_body, text, coming_keys = build(today, site, args.simulate_new)
+    subject, html_body, text, coming_now, has_news = build(today, site, args.simulate_new)
     if args.preview:
         Path(args.preview).write_text(html_body, encoding="utf-8")
         print(f"preview written: {args.preview}\nsubject: {subject}")
         return
+    if not has_news and not args.force:
+        print("No news today (no new films, nothing newly announced): no e-mail sent.")
+        return
     send(subject, html_body, text)
-    est.update(last_sent=today, coming_sent=sorted(set(est.get("coming_sent", [])) | set(coming_keys)))
+    prev = est.get("coming_sent") or {}
+    if isinstance(prev, list):
+        prev = {k: None for k in prev}
+    est.update(last_sent=today, coming_sent={**prev, **coming_now})
     EMAIL_STATE.write_text(json.dumps(est, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
