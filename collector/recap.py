@@ -90,6 +90,12 @@ def build(today, site_url, simulate_new=0):
     for p in periods:
         if p["first_seen"] == today and p["first_seen"] > base.get(p["country"], "") and not p["last_seen"]:
             new.setdefault(p["tmdb_id"], set()).add(p["country"])
+    # films MubiMap lists as arriving today (countries: wherever we see them now)
+    na_file = DATA / "new_arrivals.json"
+    if na_file.exists():
+        for r in json.loads(na_file.read_text(encoding="utf-8")).get("films", []):
+            if r["date"] == today and r.get("tmdb_id") in films:
+                new.setdefault(r["tmdb_id"], set(current.get(r["tmdb_id"], ())))
     if simulate_new:  # preview only: pretend some films arrived today
         import random
         rnd = random.Random(4)
@@ -199,7 +205,7 @@ def film_card(f, countries_today, current, site_url):
      {flag}{title_block(f)}
      <div style="color:{MUTED};font-size:13.5px;margin:4px 0 6px">{meta}</div>
      <div style="margin:0 0 8px">{ratings(f)}</div>
-     <div style="font-size:13.5px;margin:0 0 8px">Added today in: {today_txt}<span style="color:{MUTED}"> · now on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</span></div>
+     <div style="font-size:13.5px;margin:0 0 8px">{f"Added today in: {today_txt}" if today_txt else "Arrived on MUBI today"}<span style="color:{MUTED}"> · now on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</span></div>
      {f'<div style="margin:0 0 8px;color:#333">{e(syn)}</div>' if syn else ""}
      <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 10px">{details}</table>
      <div>{links(f, site_url)}</div>

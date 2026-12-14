@@ -46,6 +46,9 @@ STATE_FILE = DATA / "state.json"
 EMBED_FILE = DATA / "embeddings.jsonl"
 COMING_FILE = DATA / "coming_soon.json"
 COMING_URL = "https://mubimap.com/coming-soon-to-mubi/"
+NEW_FILE = DATA / "new_arrivals.json"
+NEW_URL = "https://mubimap.com/new-on-mubi/"
+NEW_KEEP_DAYS = 120
 UA = "mubi-woobi personal site (github.com/superklooom/mubi-woobi)"
 EMBED_MODEL = {"model": "Xenova/multilingual-e5-small", "dtype": "q8", "dim": 384}
 
@@ -295,8 +298,9 @@ def _norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
-def parse_coming_soon(page, today):
-    """MubiMap list rows -> [{title, year, director, date, url}]. Dates have no year: infer it from today."""
+def parse_coming_soon(page, today, past=False):
+    """MubiMap list rows -> [{title, year, director, date, url}]. Dates have no year: infer it from today.
+    past=True for "on MUBI since" lists (a date after today belongs to last year)."""
     rows = []
     pat = re.compile(r'<a href="(?P<url>/film/[^"]+)" class="list-row">.*?<div class="lr-title">(?P<title>.*?)</div>'
                      r'<div class="lr-meta">(?P<meta>.*?)</div>.*?<div class="lr-date">.*?<strong[^>]*>(?P<date>.*?)</strong>', re.S)
@@ -310,7 +314,9 @@ def parse_coming_soon(page, today):
         if not dm or dm[1].lower() not in MONTHS:
             continue
         d = dt.date(t.year, MONTHS[dm[1].lower()], int(dm[2]))
-        if d < t - dt.timedelta(days=60):  # "January 3" seen in December is next year
+        if past and d > t + dt.timedelta(days=2):   # "December 28" seen in January is last year
+            d = d.replace(year=t.year - 1)
+        elif not past and d < t - dt.timedelta(days=60):  # "January 3" seen in December is next year
             d = d.replace(year=t.year + 1)
         rows.append({"title": title, "year": year, "director": director, "date": d.isoformat(),
                      "url": "https://mubimap.com" + m["url"]})
@@ -359,6 +365,28 @@ def update_coming_soon(tmdb, films, today):
     return len(rows), unmatched
 
 
+def update_new_arrivals(tmdb, films, today):
+    """MubiMap's "New arrivals": films that arrived on MUBI recently, with the date. Kept and merged day by day."""
+    req = urllib.request.Request(NEW_URL, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        page = r.read().decode("utf-8", "replace")
+    rows = parse_coming_soon(page, today, past=True)
+    if not rows:
+        raise RuntimeError("new-arrivals page parsed to 0 films (layout changed?)")
+    old = json.loads(NEW_FILE.read_text(encoding="utf-8")).get("films", []) if NEW_FILE.exists() else []
+    known = {r["url"]: r for r in old}
+    unmatched = 0
+    for row in rows:
+        prev = known.get(row["url"])
+        row["tmdb_id"] = prev["tmdb_id"] if prev and prev.get("tmdb_id") else match_tmdb(tmdb, row, films, today)
+        unmatched += row["tmdb_id"] is None
+        known[row["url"]] = {**(prev or {}), **row}
+    cutoff = (dt.date.fromisoformat(today) - dt.timedelta(days=NEW_KEEP_DAYS)).isoformat()
+    keep = sorted((r for r in known.values() if r["date"] >= cutoff), key=lambda r: (r["date"], r["title"]), reverse=True)
+    NEW_FILE.write_text(json.dumps({"fetched": today, "source": NEW_URL, "films": keep}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return len(rows), unmatched
+
+
 # ---------------------------------------------------------------- export
 
 def export_site(films, periods, state):
@@ -378,6 +406,12 @@ def export_site(films, periods, state):
             if r.get("tmdb_id") and r["date"] >= today.isoformat():
                 coming[r["tmdb_id"]] = min(r["date"], coming.get(r["tmdb_id"], r["date"]))
 
+    arrived = {}
+    if NEW_FILE.exists():
+        for r in json.loads(NEW_FILE.read_text(encoding="utf-8")).get("films", []):
+            if r.get("tmdb_id"):
+                arrived[r["tmdb_id"]] = max(r["date"], arrived.get(r["tmdb_id"], ""))
+
     vectors = {}
     if EMBED_FILE.exists():
         with EMBED_FILE.open(encoding="utf-8") as fh:
@@ -388,13 +422,13 @@ def export_site(films, periods, state):
     vec_blob = bytearray()
 
     out, overviews = [], {}
-    for fid in sorted(set(avail) | set(removed) | set(coming)):
+    for fid in sorted(set(avail) | set(removed) | set(coming) | set(arrived)):
         f = films.get(fid)
         if not f:
             continue
         av = avail.get(fid, {})
         rm = {c: d for c, d in removed.get(fid, {}).items() if c not in av}
-        if not av and not rm and fid not in coming:
+        if not av and not rm and fid not in coming and fid not in arrived:
             continue
         out.append({
             "id": fid, "t": f.get("title"), "ot": f.get("original_title"), "ht": f.get("title_he"),
@@ -409,6 +443,8 @@ def export_site(films, periods, state):
             out[-1]["yt"] = f["trailer"]
         if fid in coming:
             out[-1]["cs"] = coming[fid]
+        if fid in arrived:
+            out[-1]["na"] = arrived[fid]
         vec = vectors.get(fid)
         if vec and len(vec) == EMBED_MODEL["dim"]:
             out[-1]["vi"] = len(vec_blob) // EMBED_MODEL["dim"]
@@ -512,6 +548,11 @@ def main():
                 print(f"coming soon: {n_cs} films ({n_un} not matched to TMDB)")
             except Exception as e:
                 print(f"  ! coming soon skipped: {e}")
+            try:
+                n_na, n_un = update_new_arrivals(tmdb, films, today)
+                print(f"new arrivals: {n_na} films ({n_un} not matched to TMDB)")
+            except Exception as e:
+                print(f"  ! new arrivals skipped: {e}")
 
         if not args.skip_imdb:
             try:

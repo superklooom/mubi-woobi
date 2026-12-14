@@ -52,7 +52,7 @@ const T = {
     synLoading: "טוען תקציר…", noSyn: "אין תקציר.", dirBy: "בימוי", cast: "שחקנים", prodCountries: "מדינות הפקה",
     languages: "שפות", genreL: "ז׳אנר", availInN: (n) => `זמין לצפייה ב־${n} מדינות`, notNow: "לא זמין כרגע באף מדינה",
     leftTitle: "ירד לאחרונה מהקטלוג", newTag: " · חדש", addedOn: (d) => `נוסף ב־${d}`, leftOn: (d) => `ירד ב־${d}`,
-    searchMubi: "לחיפוש במובי", trailer: "טריילר", playTrailer: "הפעלת הטריילר", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
+    searchMubi: "לחיפוש במובי", arrivedOn: (d) => `עלה למובי ב־${d}`, trailer: "טריילר", playTrailer: "הפעלת הטריילר", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
     inWl: "✓ ברשימת הצפייה", shareWa: "שיתוף בווטסאפ", copyLink: "העתקת קישור", copied: "✓ הקישור הועתק",
     shareAvail: (n) => `זמין במובי ב־${n} מדינות`, lbBad: "הקובץ לא נראה כמו ייצוא של Letterboxd.",
     lbDone: (n, m) => `${n} סרטים בקובץ · ${m} סומנו כנצפו בקטלוג.`, noDialogue: "ללא דיאלוג",
@@ -101,7 +101,7 @@ const T = {
     languages: "Languages", genreL: "Genre", availInN: (n) => `Available in ${n} ${n === 1 ? "country" : "countries"}`,
     notNow: "Not currently available anywhere", leftTitle: "Recently left the catalogue", newTag: " · new",
     addedOn: (d) => `Added ${d}`, leftOn: (d) => `Left ${d}`,
-    searchMubi: "Search on MUBI", trailer: "Trailer", playTrailer: "Play the trailer", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
+    searchMubi: "Search on MUBI", arrivedOn: (d) => `Arrived on MUBI on ${d}`, trailer: "Trailer", playTrailer: "Play the trailer", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
     inWl: "✓ On watchlist", shareWa: "Share on WhatsApp", copyLink: "Copy link", copied: "✓ Link copied",
     shareAvail: (n) => `On MUBI in ${n} ${n === 1 ? "country" : "countries"}`, lbBad: "This doesn't look like a Letterboxd export.",
     lbDone: (n, m) => `${n} films in file · ${m} marked as watched in the catalogue.`, noDialogue: "No dialogue",
@@ -166,6 +166,8 @@ function newestAdd(f, cc) {
     if (cc && c !== cc) continue;
     if (d > (base[c] || "") && d > best) best = d;
   }
+  // arrival date known from MubiMap's "New arrivals" (covers the weeks before our own tracking began)
+  if (f.na && f.na > best && (!cc || f.av[cc])) best = f.na;
   return best;
 }
 function lastRemoval(f, cc) {
@@ -354,7 +356,7 @@ function run(writeHash = true) {
     if (S.coming) { if (!f.cs) return false; }
     else if (S.removed) { const r = lastRemoval(f, cc); if (!r || r < removedSince) return false; }
     else {
-      if (!f._n) return false;
+      if (!f._n && !(since && f.na)) return false;
       if (cc && !f.av[cc]) return false;
     }
     if (!S.coming && S.notInMine && f.av[mine]) return false;
@@ -435,7 +437,7 @@ function renderComing() {
 function emptyMessage() {
   const started = fmtDate(Object.values(DATA.region_baseline || {}).sort()[0] || DATA.data_date);
   const base = DATA.region_baseline || {};
-  if (S.added && !FILMS.some((f) => Object.entries(f.av).some(([c, d]) => d > (base[c] || "")))) return t("noAddsYet", started);
+  if (S.added && !FILMS.some((f) => f.na || Object.entries(f.av).some(([c, d]) => d > (base[c] || "")))) return t("noAddsYet", started);
   if (S.removed && !FILMS.some((f) => Object.keys(f.rm).length)) return t("noRemovalsYet", started);
   if (S.watchlistOnly && !watchlist.size) return t("watchlistEmpty");
   return t("empty");
@@ -502,6 +504,7 @@ function renderDetail(f) {
         ${f.tr ? `<span>TMDB <b class="score">${f.tr.toFixed(1)}</b> (${num(f.tv || 0)})</span>` : ""}
       </div>
       ${f.cs ? `<div class="soon-banner">${esc(t("comingFrom", fmtDate(f.cs)))}</div>` : ""}
+      ${!f.cs && f.na ? `<div class="arrived-line">${esc(t("arrivedOn", fmtDate(f.na)))}</div>` : ""}
       ${f.yt ? `<button class="trailer" type="button" data-yt="${esc(f.yt)}" aria-label="${esc(t("playTrailer"))}">
         <img src="https://i.ytimg.com/vi/${esc(f.yt)}/hqdefault.jpg" alt="" loading="lazy">
         <span class="play" aria-hidden="true"></span><span class="trailer-label">▶ ${esc(t("trailer"))}</span></button>` : ""}
