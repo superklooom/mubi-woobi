@@ -18,7 +18,9 @@ const T = {
   he: {
     langBtn: "EN", langBtnTitle: "Switch to English",
     comingChip: "🗓 בקרוב במובי", comingCount: (n) => `${n} סרטים שעולים בקרוב למובי`,
-    comingFrom: (d) => `עולה למובי ב־${d}`, comingShort: (d) => `מ־${d}`,
+    comingFrom: (d) => `עולה למובי ב־${d}`, comingShort: (d) => `מ־${d}`, comingFromWord: "מ־",
+    comingNote: "כל הסרטים שהוכרזו כעולים בקרוב למובי, לפי תאריך. הרשימה לא תלויה בחיפוש ובמסננים.",
+    comingEmpty: "כרגע אין סרטים שהוכרזו כעולים בקרוב.", alreadyOn: (n) => `כבר זמין ב־${n} מדינות`,
     smartBtn: "✨ חיפוש חכם", smartPh: "תארו במילים חופשיות את הסרט שאתם מחפשים…",
     smartLoading: (p) => `טוען את מודל החיפוש החכם${p != null ? ` · ${p}%` : "…"} (פעם אחת, כ־120MB)`,
     smartThinking: "מחפש לפי משמעות…", smartReady: "חיפוש חכם פעיל: התוצאות ממוינות לפי קרבה במשמעות למה שכתבתם.",
@@ -60,7 +62,9 @@ const T = {
   en: {
     langBtn: "עב", langBtnTitle: "מעבר לעברית",
     comingChip: "🗓 Coming soon", comingCount: (n) => `${n} films coming soon to MUBI`,
-    comingFrom: (d) => `On MUBI from ${d}`, comingShort: (d) => `From ${d}`,
+    comingFrom: (d) => `On MUBI from ${d}`, comingShort: (d) => `From ${d}`, comingFromWord: "From",
+    comingNote: "Every film announced as coming soon to MUBI, by date. Search and filters don't apply here.",
+    comingEmpty: "No films have been announced as coming soon right now.", alreadyOn: (n) => `Already on MUBI in ${n} ${n === 1 ? "country" : "countries"}`,
     smartBtn: "✨ Smart search", smartPh: "Describe the film you're looking for, in your own words…",
     smartLoading: (p) => `Loading the smart search model${p != null ? ` · ${p}%` : "…"} (once, about 120MB)`,
     smartThinking: "Searching by meaning…", smartReady: "Smart search is on: results are ranked by how close they are in meaning to what you wrote.",
@@ -264,6 +268,7 @@ function bind() {
     if (q === "added7" || q === "added30") { const v = q === "added7" ? "7" : "30"; S.added = S.added === v ? "" : v; if (S.added) S.sort = "added"; }
     else S[q] = !S[q];
     syncControls(); run();
+    if (q === "coming" && S.coming) window.scrollTo({ top: 0, behavior: "smooth" });
   }));
   $("#reset").addEventListener("click", () => { S = { ...DEFAULTS }; syncControls(); applyStatic(); run(); });
   $("#smartToggle").addEventListener("click", () => {
@@ -281,7 +286,9 @@ function bind() {
     const panel = $("#filters");
     if (panel.classList.contains("open") && !panel.contains(e.target) && e.target.id !== "toggleFilters") panel.classList.remove("open");
   });
-  $("#grid").addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openDetail(+c.dataset.id); });
+  $("#grid").addEventListener("click", (e) => { const c = e.target.closest(".card, .cs-row"); if (c) openDetail(+c.dataset.id); });
+  // typing a search leaves the coming-soon view
+  $("#q").addEventListener("input", () => { if (S.coming) { S.coming = false; syncControls(); } });
   $("#detail").addEventListener("click", (e) => { if (e.target.matches("[data-close]") || e.target === $("#detail")) $("#detail").close(); });
   $("#lbImport").addEventListener("change", importLetterboxd);
   new IntersectionObserver((en) => { if (en[0].isIntersecting) renderMore(); }, { rootMargin: "800px" }).observe($("#sentinel"));
@@ -307,6 +314,9 @@ function syncControls() {
 
 // ---------- filtering
 function run(writeHash = true) {
+  document.body.classList.toggle("coming-mode", !!S.coming);
+  $("#grid").classList.toggle("cs-mode", !!S.coming);
+  if (S.coming) { renderComing(); if (writeHash) writeHashState(); return; }
   const smartQuery = S.smart && S.q.trim().length > 1 ? S.q.trim() : "";
   if (smartQuery && !(qVec && qVecFor === smartQuery)) { requestEmbed(smartQuery); if (writeHash) writeHashState(); return; }
   const q = smartQuery ? "" : norm(S.q), dq = norm(S.director), aq = norm(S.actor);
@@ -371,8 +381,32 @@ function run(writeHash = true) {
   if (writeHash) writeHashState();
 }
 
+// Coming soon: its own view, every announced film by date (MubiMap style), independent of search/filters
+function renderComing() {
+  results = FILMS.filter((f) => f.cs).sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
+  shown = results.length;
+  $("#count").textContent = t("comingCount", num(results.length));
+  $("#closeFilters").textContent = t("showN", num(results.length));
+  $("#empty").hidden = results.length > 0;
+  $("#empty").textContent = results.length ? "" : t("comingEmpty");
+  $("#grid").innerHTML = `<p class="cs-note">${esc(t("comingNote"))}</p>` + results.map((f) => {
+    const rating = f.ir ? `<span class="score">★ ${f.ir.toFixed(1)}</span>` : f.tr ? `<span class="score">★ ${f.tr.toFixed(1)}</span>` : "";
+    const orig = UI === "he" && f.ht ? f.t : f.ot && f.ot !== f.t ? f.ot : "";
+    return `<button class="cs-row" data-id="${f.id}">
+      ${f.p ? `<img loading="lazy" src="${IMG}w154${f.p}" alt="">` : `<span class="cs-ph"></span>`}
+      <span class="cs-body">
+        <span class="cs-title" dir="auto">${esc(titleOf(f))}</span>
+        ${orig ? `<span class="cs-orig" dir="auto">${esc(orig)}</span>` : ""}
+        <span class="cs-meta">${[f.y, (f.d || []).join(", ")].filter(Boolean).map(esc).join(" · ")}${rating ? " · " + rating : ""}</span>
+        ${f._n ? `<span class="cs-already">${esc(t("alreadyOn", f._n))}</span>` : ""}
+      </span>
+      <span class="cs-when">${esc(t("comingFromWord"))}<strong>${esc(fmtDayMonth(f.cs))}</strong></span>
+    </button>`;
+  }).join("");
+}
+
 function renderMore() {
-  if (!DATA || shown >= results.length) return;
+  if (!DATA || S.coming || shown >= results.length) return;
   const cc = S.availIn;
   const recent = daysAgo(30);
   const html = results.slice(shown, shown + PAGE).map((f) => {
@@ -467,7 +501,7 @@ function renderDetail(f) {
     set.has(f.id) ? set.delete(f.id) : set.add(f.id);
     store.set(b.dataset.toggle, [...set]);
     renderDetail(f);
-    const keep = shown; run(false); while (shown < keep && shown < results.length) renderMore();
+    const keep = shown; run(false); while (!S.coming && shown < keep && shown < results.length) renderMore();
   }));
 }
 

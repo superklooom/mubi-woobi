@@ -1,0 +1,57 @@
+name: Daily e-mail recap
+
+on:
+  schedule:
+    # 10:00 Copenhagen = 08:00 UTC in summer, 09:00 UTC in winter. The script sends once a day, from 10:00.
+    - cron: "0 8 * * *"
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send now, even if today's recap was already sent"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mubi-update
+  cancel-in-progress: false
+
+jobs:
+  recap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send recap
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          pip install --quiet babel
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            python collector/recap.py --force
+          else
+            python collector/recap.py --scheduled
+          fi
+
+      - name: Remember what was sent
+        run: |
+          git config user.name "mubi-explorer-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/email_state.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Recap sent $(TZ=Europe/Copenhagen date +%F)"
+            git pull --rebase -q && git push
+          fi

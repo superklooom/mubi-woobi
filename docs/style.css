@@ -154,3 +154,29 @@ dialog::backdrop { background: rgba(0,0,0,.7); }
 .cs-date { font-weight: 700; color: var(--accent); font-size: 14px; }
 .soon-banner { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px;
   padding: 6px 14px; border-radius: 8px; margin: 0 0 14px; }
+
+/* coming soon list (one row per film, date on the side) */
+.grid.cs-mode { display: block; max-width: 880px; }
+.cs-note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.cs-row { display: grid; grid-template-columns: 70px 1fr auto; gap: 18px; align-items: center; width: 100%; padding: 14px 10px;
+  background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: start; cursor: pointer; border-radius: 8px; }
+.cs-row:hover, .cs-row:focus-visible { background: var(--surface); outline: none; }
+.cs-row img, .cs-ph { width: 70px; height: 105px; border-radius: 6px; object-fit: cover; background: var(--surface-2); display: block; }
+.cs-body { display: grid; gap: 3px; min-width: 0; }
+.cs-title { font-family: var(--serif); font-size: 19px; line-height: 1.2; }
+.cs-orig { font-family: var(--serif); color: var(--muted); font-size: 14px; }
+.cs-meta { color: var(--muted); font-size: 13px; }
+.cs-already { color: var(--new); font-size: 12.5px; }
+.cs-when { text-align: center; color: var(--muted); font-size: 12px; min-width: 120px; line-height: 1.3; }
+.cs-when strong { display: block; color: var(--accent); font-size: 19px; font-weight: 700; margin-top: 2px; }
+body.coming-mode .sort { visibility: hidden; }
+@media (max-width: 860px) {
+  .cs-row { grid-template-columns: 56px 1fr auto; gap: 12px; padding: 12px 4px; }
+  .cs-row img, .cs-ph { width: 56px; height: 84px; }
+  .cs-title { font-size: 16px; }
+  .cs-when { min-width: 84px; } .cs-when strong { font-size: 16px; }
+}
+.top > *, .layout > * { min-width: 0; }
+html[dir=rtl] .card h3, html[dir=rtl] .cs-body > * { text-align: right; }
+html[dir=ltr] .card h3, html[dir=ltr] .cs-body > * { text-align: left; }
+#q { min-width: 0; }
