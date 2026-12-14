@@ -52,6 +52,7 @@ const T = {
     synLoading: "טוען תקציר…", noSyn: "אין תקציר.", dirBy: "בימוי", cast: "שחקנים", prodCountries: "מדינות הפקה",
     languages: "שפות", genreL: "ז׳אנר", availInN: (n) => `זמין לצפייה ב־${n} מדינות`, notNow: "לא זמין כרגע באף מדינה",
     leftTitle: "ירד לאחרונה מהקטלוג", newTag: " · חדש", addedOn: (d) => `נוסף ב־${d}`, leftOn: (d) => `ירד ב־${d}`,
+    moreBy: (n) => `עוד של ${n} במובי`, moreWith: "עוד עם השחקנים במובי", inMine: (c) => `זמין ב${c}`,
     searchMubi: "לחיפוש במובי", arrivedOn: (d) => `עלה למובי ב־${d}`, trailer: "טריילר", playTrailer: "הפעלת הטריילר", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
     inWl: "✓ ברשימת הצפייה", shareWa: "שיתוף בווטסאפ", copyLink: "העתקת קישור", copied: "✓ הקישור הועתק",
     shareAvail: (n) => `זמין במובי ב־${n} מדינות`, lbBad: "הקובץ לא נראה כמו ייצוא של Letterboxd.",
@@ -101,6 +102,7 @@ const T = {
     languages: "Languages", genreL: "Genre", availInN: (n) => `Available in ${n} ${n === 1 ? "country" : "countries"}`,
     notNow: "Not currently available anywhere", leftTitle: "Recently left the catalogue", newTag: " · new",
     addedOn: (d) => `Added ${d}`, leftOn: (d) => `Left ${d}`,
+    moreBy: (n) => `More by ${n} on MUBI`, moreWith: "More with the cast on MUBI", inMine: (c) => `In ${c}`,
     searchMubi: "Search on MUBI", arrivedOn: (d) => `Arrived on MUBI on ${d}`, trailer: "Trailer", playTrailer: "Play the trailer", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
     inWl: "✓ On watchlist", shareWa: "Share on WhatsApp", copyLink: "Copy link", copied: "✓ Link copied",
     shareAvail: (n) => `On MUBI in ${n} ${n === 1 ? "country" : "countries"}`, lbBad: "This doesn't look like a Letterboxd export.",
@@ -470,7 +472,7 @@ async function openDetail(id) {
   if (!f) return;
   openFilm = f;
   renderDetail(f);
-  $("#detail").showModal();
+  if (!$("#detail").open) $("#detail").showModal();
   if (!overviews) {
     try { overviews = await (await fetch("data/overviews.json", { cache: "no-cache" })).json(); } catch { overviews = {}; }
     if ($("#detail").open) renderDetail(openFilm);
@@ -530,7 +532,12 @@ function renderDetail(f) {
         <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(shareText(f))}" target="_blank" rel="noopener">${t("shareWa")}</a>
         <button class="btn ghost" data-copy>${t("copyLink")}</button>
       </div>
+      ${relatedHtml(f)}
     </div></div>`;
+  $$("#detailBody [data-rel]").forEach((b) => b.addEventListener("click", () => {
+    openDetail(+b.dataset.rel);
+    $("#detail").scrollTop = 0;
+  }));
   const tr = $("#detailBody .trailer");
   if (tr) tr.addEventListener("click", () => {
     const frame = document.createElement("iframe");
@@ -646,6 +653,48 @@ function shareText(f) {
 }
 function openFromHash(id = +new URLSearchParams(location.hash.slice(1)).get("film")) {
   if (id && FILMS.some((f) => f.id === id)) openDetail(id);
+}
+
+// ---------- related films: same director / same actors, currently on MUBI somewhere
+let PEOPLE = null;
+function peopleIndex() {
+  if (PEOPLE) return PEOPLE;
+  PEOPLE = { d: new Map(), c: new Map() };
+  for (const f of FILMS) {
+    if (!f._n) continue;
+    for (const d of f.d || []) (PEOPLE.d.get(d) || PEOPLE.d.set(d, []).get(d)).push(f);
+    for (const a of (f.c || []).slice(0, 8)) (PEOPLE.c.get(a) || PEOPLE.c.set(a, []).get(a)).push(f);
+  }
+  return PEOPLE;
+}
+function relatedFilms(f) {
+  const idx = peopleIndex(), byRating = (a, b) => (b.ir ?? b.tr ?? 0) - (a.ir ?? a.tr ?? 0);
+  const groups = [];
+  const seen = new Set([f.id]);
+  for (const d of (f.d || []).slice(0, 2)) {
+    const list = (idx.d.get(d) || []).filter((x) => !seen.has(x.id)).sort(byRating).slice(0, 14);
+    list.forEach((x) => seen.add(x.id));
+    if (list.length) groups.push({ title: t("moreBy", d), films: list.map((x) => [x, null]) });
+  }
+  const withCast = new Map();
+  for (const a of (f.c || []).slice(0, 6)) {
+    for (const x of idx.c.get(a) || []) {
+      if (seen.has(x.id)) continue;
+      (withCast.get(x) || withCast.set(x, []).get(x)).push(a);
+    }
+  }
+  const castList = [...withCast.entries()].sort((a, b) => b[1].length - a[1].length || byRating(a[0], b[0])).slice(0, 14);
+  if (castList.length) groups.push({ title: t("moreWith"), films: castList.map(([x, names]) => [x, names.join(", ")]) });
+  return groups;
+}
+function relatedHtml(f) {
+  return relatedFilms(f).map((g) => `<div class="section-title rel-title">${esc(g.title)}</div>
+    <div class="related">${g.films.map(([x, note]) => `<button class="rel" type="button" data-rel="${x.id}">
+      ${x.p ? `<img loading="lazy" src="${IMG}w154${x.p}" alt="">` : `<span class="rel-ph">${esc(x.ot || x.t)}</span>`}
+      <span class="rel-t" dir="auto">${esc(titleOf(x))}</span>
+      <span class="rel-m">${[x.y, note].filter(Boolean).map(esc).join(" · ")}</span>
+      ${x.av[mine] ? `<span class="rel-mine">${esc(t("inMine", country(mine)))}</span>` : ""}
+    </button>`).join("")}</div>`).join("");
 }
 
 // ---------- Letterboxd import (watched.csv / diary.csv / ratings.csv)

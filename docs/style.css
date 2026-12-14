@@ -298,3 +298,17 @@ html[dir=ltr] .d h2, html[dir=ltr] .d .orig { text-align: left; }
 .trailer-frame { background: #000; }
 
 .arrived-line { display: inline-block; color: var(--new); border: 1px solid var(--new); border-radius: 8px; padding: 3px 10px; font-size: 13.5px; font-weight: 700; margin: 0 0 14px; }
+
+/* related films in the film window */
+.related { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: thin; }
+.rel { flex: 0 0 104px; display: grid; gap: 3px; align-content: start; background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--text); text-align: start; }
+.rel img, .rel-ph { width: 104px; height: 156px; border-radius: 8px; object-fit: cover; display: block; background: var(--surface-2); }
+.rel-ph { display: flex; align-items: flex-end; padding: 8px; font-family: var(--serif); font-size: 13px; line-height: 1.15; color: var(--muted); }
+.rel:hover img, .rel:focus-visible img { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rel:focus-visible { outline: none; }
+.rel-t { font-family: var(--serif); font-size: 13.5px; line-height: 1.2; }
+.rel-m { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+.rel-mine { font-size: 11px; color: var(--new); font-weight: 700; }
+html[dir=rtl] .rel-t { text-align: right; }
+.section-title.rel-title { text-transform: none; letter-spacing: .02em; font-size: 13px; }
