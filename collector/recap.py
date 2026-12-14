@@ -31,20 +31,16 @@ MY_COUNTRY = os.environ.get("MY_COUNTRY", "DK")
 MAX_NEW = 40
 IMG = "https://image.tmdb.org/t/p/"
 
-try:  # Hebrew country / language names
+try:  # country / language names
     from babel import Locale
-    _HE = Locale("he")
-    TERRITORIES, LANGUAGES = _HE.territories, _HE.languages
+    _EN = Locale("en")
+    TERRITORIES, LANGUAGES = _EN.territories, _EN.languages
 except Exception:  # babel missing: fall back to codes
     TERRITORIES, LANGUAGES = {}, {}
-HISTORIC = {"SU": "ברית המועצות", "DD": "מזרח גרמניה", "XG": "מזרח גרמניה", "YU": "יוגוסלביה", "CS": "צ׳כוסלובקיה",
-            "XC": "צ׳כוסלובקיה", "BU": "בורמה", "ZR": "זאיר", "AN": "האנטילים ההולנדיים", "XK": "קוסובו"}
-GENRES_HE = {"Action": "אקשן", "Adventure": "הרפתקאות", "Animation": "אנימציה", "Comedy": "קומדיה", "Crime": "פשע",
-             "Documentary": "תיעודי", "Drama": "דרמה", "Family": "משפחה", "Fantasy": "פנטזיה", "History": "היסטוריה",
-             "Horror": "אימה", "Music": "מוזיקה", "Mystery": "מסתורין", "Romance": "רומנטיקה", "Science Fiction": "מדע בדיוני",
-             "TV Movie": "סרט טלוויזיה", "Thriller": "מותחן", "War": "מלחמה", "Western": "מערבון"}
-MONTHS_HE = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
-DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
+HISTORIC = {"SU": "Soviet Union", "DD": "East Germany", "XG": "East Germany", "YU": "Yugoslavia", "CS": "Czechoslovakia",
+            "XC": "Czechoslovakia", "BU": "Burma", "ZR": "Zaire", "AN": "Netherlands Antilles", "XK": "Kosovo"}
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 ACCENT, INK, MUTED, LINE, BG, CARD = "#e9b44c", "#1a1405", "#6b6b73", "#e7e4dc", "#f6f4ef", "#ffffff"
 e = lambda s: html.escape(str(s or ""), quote=True)
@@ -55,15 +51,13 @@ def country(c):
 
 
 def language(code):
-    return "ללא דיאלוג" if code == "xx" else LANGUAGES.get(code) or code
+    return "No dialogue" if code == "xx" else LANGUAGES.get(code) or code
 
 
-def he_date(iso, weekday=False, year=False):
+def en_date(iso, weekday=False, year=False):
     d = dt.date.fromisoformat(iso)
-    s = f"{d.day} ב{MONTHS_HE[d.month - 1]}"
-    if year:
-        s += f" {d.year}"
-    return (f"יום {DAYS_HE[d.weekday()]}, " if weekday else "") + s
+    s = f"{MONTHS[d.month - 1]} {d.day}" + (f", {d.year}" if year else "")
+    return (f"{DAYS[d.weekday()]}, " if weekday else "") + s
 
 
 # ---------------------------------------------------------------- data
@@ -112,8 +106,8 @@ def build(today, site_url, simulate_new=0):
 
     html_body = render(today, site_url, films, current, new, new_list, upcoming, newly_announced)
     n_new = len(new_list)
-    subject = (f"MUBI Recap · {he_date(today)}: "
-               + (f"{n_new} סרטים חדשים" if n_new != 1 else "סרט חדש אחד") + f" · {len(upcoming)} בקרוב")
+    subject = (f"MUBI Recap · {en_date(today)}: "
+               + (f"{n_new} new films" if n_new != 1 else "1 new film") + f" · {len(upcoming)} coming soon")
     text = plain_text(today, site_url, films, new, new_list, upcoming)
     return subject, html_body, text, [key(r) for r in upcoming]
 
@@ -124,12 +118,12 @@ def button(label, url, primary=False):
     style = (f"background:{ACCENT};color:{INK};border:1px solid {ACCENT};" if primary
              else f"background:#fff;color:#222;border:1px solid {LINE};")
     return (f'<a href="{e(url)}" style="{style}display:inline-block;padding:6px 11px;border-radius:7px;'
-            f'font-size:13px;text-decoration:none;margin:0 0 6px 6px;font-weight:600">{e(label)}</a>')
+            f'font-size:13px;text-decoration:none;margin:0 6px 6px 0;font-weight:600">{e(label)}</a>')
 
 
 def links(f, site_url):
     fid = f["id"]
-    out = [button("לאתר שלנו", f"{site_url}#film={fid}", primary=True),
+    out = [button("Our site", f"{site_url}#film={fid}", primary=True),
            button("MUBI", f"https://mubi.com/search/films?query={quote(f.get('original_title') or f.get('title') or '')}")]
     if f.get("imdb_id"):
         out.append(button("IMDb", f"https://www.imdb.com/title/{f['imdb_id']}/"))
@@ -145,7 +139,7 @@ def ratings(f):
     if f.get("tmdb_rating"):
         parts.append(f"TMDB {f['tmdb_rating']:.1f}")
     return "".join(f'<span style="display:inline-block;background:#fff4d6;color:#7a5600;border:1px solid #f3d27a;'
-                   f'border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700;margin:0 0 0 6px">★ {e(p)}</span>'
+                   f'border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700;margin:0 6px 0 0">★ {e(p)}</span>'
                    for p in parts)
 
 
@@ -158,9 +152,8 @@ def poster(f, width, size="w185"):
 
 
 def title_block(f, size=20):
-    t = f.get("title_he") or f.get("title")
-    others = [x for x in [f.get("title") if f.get("title_he") else None,
-                          f.get("original_title") if f.get("original_title") != f.get("title") else None] if x]
+    t = f.get("title")
+    others = [f.get("original_title")] if f.get("original_title") and f.get("original_title") != t else []
     out = f'<div style="font-family:Georgia,\'Frank Ruhl Libre\',serif;font-size:{size}px;font-weight:700;line-height:1.2;color:#111">{e(t)}</div>'
     if others:
         out += f'<div dir="auto" style="font-family:Georgia,serif;color:{MUTED};font-size:14px;margin-top:2px">{e(" / ".join(others))}</div>'
@@ -168,12 +161,12 @@ def title_block(f, size=20):
 
 
 def film_card(f, countries_today, current, site_url):
-    meta = " · ".join(e(x) for x in [f.get("year"), f'{f["runtime"]} דק׳' if f.get("runtime") else None,
+    meta = " · ".join(e(x) for x in [f.get("year"), f'{f["runtime"]} min' if f.get("runtime") else None,
                                          ", ".join(f.get("directors", [])[:2]) or None] if x)
-    genres = ", ".join(GENRES_HE.get(g, g) for g in f.get("genres", []))
+    genres = ", ".join(f.get("genres", []))
     prod = ", ".join(country(c) for c in f.get("production_countries", []))
     langs = ", ".join(language(l) for l in dict.fromkeys([f.get("original_language")] + f.get("languages", [])) if l)
-    syn = (f.get("overview_he") or f.get("overview") or "").strip()
+    syn = (f.get("overview") or "").strip()
     if len(syn) > 330:
         syn = syn[:330].rsplit(" ", 1)[0] + "…"
     today_c = sorted(countries_today, key=lambda c: (c != MY_COUNTRY, country(c)))
@@ -181,22 +174,22 @@ def film_card(f, countries_today, current, site_url):
     n_now = len(current.get(f["id"], ()))
     mine = MY_COUNTRY in countries_today
     flag = (f'<span style="background:{ACCENT};color:{INK};border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700">'
-            f'חדש גם ב{e(country(MY_COUNTRY))}</span> ') if mine else ""
+            f'New in {e(country(MY_COUNTRY))} too</span> ') if mine else ""
     details = "".join(
-        f'<tr><td style="color:{MUTED};padding:1px 0 1px 10px;white-space:nowrap;vertical-align:top">{k}</td><td style="padding:1px 0">{v}</td></tr>'
-        for k, v in [("ז׳אנר", e(genres)), ("הפקה", e(prod)), ("שפות", e(langs)),
-                     ("שחקנים", e(", ".join(f.get("cast", [])[:5])))] if v)
+        f'<tr><td style="color:{MUTED};padding:1px 10px 1px 0;white-space:nowrap;vertical-align:top">{k}</td><td style="padding:1px 0">{v}</td></tr>'
+        for k, v in [("Genre", e(genres)), ("Produced in", e(prod)), ("Languages", e(langs)),
+                     ("Cast", e(", ".join(f.get("cast", [])[:5])))] if v)
     return f'''
 <tr><td style="padding:0 0 14px">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{CARD};border:1px solid {LINE};border-radius:12px">
   <tr>
-   <td width="124" valign="top" style="padding:16px 16px 16px 0">{poster(f, 108)}</td>
+   <td width="124" valign="top" style="padding:16px 0 16px 16px">{poster(f, 108)}</td>
    <td valign="top" style="padding:16px 16px 16px 16px;font-size:14px;line-height:1.5;color:#222">
      {flag}{title_block(f)}
      <div style="color:{MUTED};font-size:13.5px;margin:4px 0 6px">{meta}</div>
      <div style="margin:0 0 8px">{ratings(f)}</div>
-     <div style="font-size:13.5px;margin:0 0 8px">נוסף היום ב: {today_txt}<span style="color:{MUTED}"> · זמין עכשיו ב־{n_now} מדינות</span></div>
-     {f'<div dir="auto" style="margin:0 0 8px;color:#333">{e(syn)}</div>' if syn else ""}
+     <div style="font-size:13.5px;margin:0 0 8px">Added today in: {today_txt}<span style="color:{MUTED}"> · now on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</span></div>
+     {f'<div style="margin:0 0 8px;color:#333">{e(syn)}</div>' if syn else ""}
      <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 10px">{details}</table>
      <div>{links(f, site_url)}</div>
    </td>
@@ -207,18 +200,18 @@ def film_card(f, countries_today, current, site_url):
 
 def coming_row(r, films, current, site_url, is_new):
     f = films.get(r.get("tmdb_id")) if r.get("tmdb_id") else None
-    when = f'''<td width="118" valign="middle" align="center" style="padding:12px 0 12px 12px">
-      <div style="color:{MUTED};font-size:11.5px">יום {DAYS_HE[dt.date.fromisoformat(r["date"]).weekday()]}</div>
-      <div style="background:{ACCENT};color:{INK};border-radius:8px;padding:6px 8px;font-weight:800;font-size:15px;margin-top:3px">{e(he_date(r["date"]))}</div></td>'''
+    when = f'''<td width="118" valign="middle" align="center" style="padding:12px 12px 12px 0">
+      <div style="color:{MUTED};font-size:11.5px">{DAYS[dt.date.fromisoformat(r["date"]).weekday()]}</div>
+      <div style="background:{ACCENT};color:{INK};border-radius:8px;padding:6px 8px;font-weight:800;font-size:15px;margin-top:3px">{e(en_date(r["date"]))}</div></td>'''
     badge = (f'<span style="background:#e8f7ee;color:#1d7a44;border:1px solid #bfe6cf;border-radius:999px;padding:1px 8px;'
-             f'font-size:11.5px;font-weight:700;margin-inline-start:6px">חדש ברשימה</span>') if is_new else ""
+             f'font-size:11.5px;font-weight:700;margin-left:6px">Newly announced</span>') if is_new else ""
     if f:
         meta = " · ".join(e(x) for x in [f.get("year"), ", ".join(f.get("directors", [])[:2]) or None] if x)
         n_now = len(current.get(f["id"], ()))
-        already = f'<div style="color:#1d7a44;font-size:12.5px">כבר זמין ב־{n_now} מדינות</div>' if n_now else ""
+        already = f'<div style="color:#1d7a44;font-size:12.5px">Already on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</div>' if n_now else ""
         body = f'''{title_block(f, 17)}{badge}
           <div style="color:{MUTED};font-size:13px;margin:3px 0 4px">{meta} {ratings(f)}</div>{already}
-          <div style="margin-top:6px">{button("לאתר שלנו", f"{site_url}#film={f['id']}", True)}{button("IMDb", f"https://www.imdb.com/title/{f['imdb_id']}/") if f.get("imdb_id") else ""}{button("Letterboxd", f"https://letterboxd.com/tmdb/{f['id']}/")}</div>'''
+          <div style="margin-top:6px">{button("Our site", f"{site_url}#film={f['id']}", True)}{button("IMDb", f"https://www.imdb.com/title/{f['imdb_id']}/") if f.get("imdb_id") else ""}{button("Letterboxd", f"https://letterboxd.com/tmdb/{f['id']}/")}</div>'''
         pic = poster(f, 60, "w154")
     else:
         body = f'''<div style="font-family:Georgia,serif;font-size:17px;font-weight:700">{e(r["title"])}</div>{badge}
@@ -227,7 +220,7 @@ def coming_row(r, films, current, site_url, is_new):
         pic = poster({}, 60)
     return f'''<tr><td style="border-bottom:1px solid {LINE}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="72" valign="top" style="padding:12px 12px 12px 0">{pic}</td>
+        <td width="72" valign="top" style="padding:12px 0 12px 12px">{pic}</td>
         <td valign="top" style="padding:12px 4px;font-size:14px;color:#222">{body}</td>
         {when}
       </tr></table></td></tr>'''
@@ -239,48 +232,48 @@ def render(today, site_url, films, current, new, new_list, upcoming, newly_annou
     new_html = "".join(film_card(films[i], new[i], current, site_url) for i in shown)
     if not new_list:
         new_html = (f'<tr><td style="padding:14px 16px;background:{CARD};border:1px solid {LINE};border-radius:12px;color:{MUTED}">'
-                    f'היום לא עלו סרטים חדשים לקטלוגים שאנחנו עוקבים אחריהם.</td></tr>')
+                    f'No new films arrived on MUBI today in the countries we track.</td></tr>')
     if more:
-        new_html += f'<tr><td style="padding:0 0 14px">{button(f"ועוד {more} סרטים — לרשימה המלאה באתר", site_url + "#added=7", True)}</td></tr>'
+        new_html += f'<tr><td style="padding:0 0 14px">{button(f"And {more} more: see the full list on the site", site_url + "#added=7", True)}</td></tr>'
     keyf = lambda r: str(r.get("tmdb_id") or r["url"])
     coming_html = "".join(coming_row(r, films, current, site_url, keyf(r) in newly_announced) for r in upcoming) or \
-        f'<tr><td style="padding:14px;color:{MUTED}">כרגע אין סרטים שהוכרזו כעולים בקרוב.</td></tr>'
+        f'<tr><td style="padding:14px;color:{MUTED}">No films have been announced as coming soon right now.</td></tr>'
     n_ann = len(newly_announced)
     section = lambda title, sub: (f'<tr><td style="padding:22px 2px 10px"><div style="font-size:12px;letter-spacing:.08em;color:#a07a1f;font-weight:800">{sub}</div>'
                                   f'<div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#111">{title}</div></td></tr>')
-    return f'''<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f'''<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><title>MUBI Recap</title></head>
-<body style="margin:0;background:{BG};font-family:Arial,'Heebo',Helvetica,sans-serif;direction:rtl">
+<body style="margin:0;background:{BG};font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{BG}"><tr><td align="center" style="padding:20px 10px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;direction:rtl;text-align:right">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;text-align:left">
   <tr><td style="background:#0f0f11;border-radius:14px;padding:22px 22px 20px">
-    <div style="font-family:Georgia,serif;font-size:28px;font-weight:700;color:#f2efe8;direction:ltr;text-align:right">MUBI Recap</div>
-    <div style="color:#c9c5bd;font-size:14px;margin-top:4px">{e(he_date(today, weekday=True, year=True))}</div>
+    <div style="font-family:Georgia,serif;font-size:28px;font-weight:700;color:#f2efe8">MUBI Recap</div>
+    <div style="color:#c9c5bd;font-size:14px;margin-top:4px">{e(en_date(today, weekday=True, year=True))}</div>
     <div style="margin-top:14px">
-      <span style="display:inline-block;background:{ACCENT};color:{INK};border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;margin:0 0 6px 6px">{len(new_list)} חדשים היום</span>
-      <span style="display:inline-block;border:1px solid {ACCENT};color:{ACCENT};border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;margin:0 0 6px 6px">{len(upcoming)} בקרוב{f" · {n_ann} הוכרזו עכשיו" if n_ann else ""}</span>
+      <span style="display:inline-block;background:{ACCENT};color:{INK};border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;margin:0 6px 6px 0">{len(new_list)} new today</span>
+      <span style="display:inline-block;border:1px solid {ACCENT};color:{ACCENT};border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;margin:0 6px 6px 0">{len(upcoming)} coming soon{f" · {n_ann} newly announced" if n_ann else ""}</span>
     </div>
   </td></tr>
-  {section("עלו היום למובי", "חדש בקטלוג · בכל המדינות")}
+  {section("New on MUBI today", "JUST ARRIVED · ALL COUNTRIES")}
   {new_html}
-  {section("בקרוב במובי", "COMING SOON")}
+  {section("Coming soon to MUBI", "COMING SOON")}
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{CARD};border:1px solid {LINE};border-radius:12px">{coming_html}</table></td></tr>
   <tr><td style="padding:22px 4px 8px;color:{MUTED};font-size:12px;line-height:1.6">
-    {button("לאתר MUBI Global Explorer", site_url, True)}<br>
-    נתוני זמינות: JustWatch (דרך TMDB). מידע וכרזות: TMDB. דירוגי IMDb: IMDb Non-Commercial Datasets. רשימת "בקרוב": MubiMap.
-    אתר אישי, לא קשור ל־MUBI. כדי להפסיק לקבל את המייל, השיבו להודעה הזו.
+    {button("Open MUBI Global Explorer", site_url, True)}<br>
+    Availability: JustWatch (via TMDB). Film data and posters: TMDB. IMDb ratings: IMDb Non-Commercial Datasets. Coming soon list: MubiMap.
+    A personal project, not affiliated with MUBI. To stop receiving this e-mail, just reply to it.
   </td></tr>
 </table></td></tr></table></body></html>'''
 
 
 def plain_text(today, site_url, films, new, new_list, upcoming):
-    lines = [f"MUBI Recap · {he_date(today, year=True)}", "", f"עלו היום ({len(new_list)}):"]
+    lines = [f"MUBI Recap · {en_date(today, year=True)}", "", f"New on MUBI today ({len(new_list)}):"]
     for i in new_list[:MAX_NEW]:
         f = films[i]
-        lines.append(f"- {f.get('title_he') or f['title']} ({f.get('year')}) · {', '.join(country(c) for c in sorted(new[i]))} · {site_url}#film={i}")
-    lines += ["", f"בקרוב ({len(upcoming)}):"]
+        lines.append(f"- {f['title']} ({f.get('year')}) · {', '.join(country(c) for c in sorted(new[i]))} · {site_url}#film={i}")
+    lines += ["", f"Coming soon ({len(upcoming)}):"]
     for r in upcoming:
-        lines.append(f"- {he_date(r['date'])}: {r['title']} ({r.get('year')}) · {r.get('director') or ''}")
+        lines.append(f"- {en_date(r['date'])}: {r['title']} ({r.get('year')}) · {r.get('director') or ''}")
     lines += ["", site_url]
     return "\n".join(lines)
 
@@ -291,7 +284,7 @@ def send(subject, html_body, text):
     user, pw = os.environ.get("SMTP_USER", "").strip(), os.environ.get("SMTP_PASS", "").replace(" ", "").strip()
     to = [a.strip() for a in os.environ.get("MAIL_TO", "").split(",") if a.strip()]
     if not (user and pw and to):
-        raise SystemExit("חסרים סודות: SMTP_USER, SMTP_PASS ו-MAIL_TO")
+        raise SystemExit("Missing secrets: SMTP_USER, SMTP_PASS and MAIL_TO")
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = formataddr(("MUBI Recap", user))
