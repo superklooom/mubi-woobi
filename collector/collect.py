@@ -49,6 +49,8 @@ COMING_URL = "https://mubimap.com/coming-soon-to-mubi/"
 NEW_FILE = DATA / "new_arrivals.json"
 NEW_URL = "https://mubimap.com/new-on-mubi/"
 NEW_KEEP_DAYS = 120
+CRITICS_USERS = DATA / "letterboxd_users.txt"
+CRITICS_FILE = DATA / "letterboxd_reviews.json"
 UA = "mubi-woobi personal site (github.com/superklooom/mubi-woobi)"
 EMBED_MODEL = {"model": "Xenova/multilingual-e5-small", "dtype": "q8", "dim": 384}
 
@@ -387,6 +389,70 @@ def update_new_arrivals(tmdb, films, today):
     return len(rows), unmatched
 
 
+# ---------------------------------------------------------------- Letterboxd reviews (public RSS of chosen members)
+
+def _xml_text(el, tag, ns):
+    x = el.find(tag, ns)
+    return (x.text or "").strip() if x is not None and x.text else ""
+
+
+def review_text(desc_html):
+    """Letterboxd RSS description -> (plain text paragraphs, has_spoiler_warning). Empty text if only 'Watched on ...'."""
+    paras = re.findall(r"<p>(.*?)</p>", desc_html or "", re.S)
+    out, spoiler = [], False
+    for p_ in paras:
+        if "<img" in p_:
+            continue
+        txt = htmllib.unescape(re.sub(r"<br\s*/?>", "\n", p_))
+        txt = re.sub(r"<[^>]+>", "", txt).strip()
+        if not txt:
+            continue
+        if txt.lower().startswith("this review may contain spoilers"):
+            spoiler = True
+            continue
+        if re.match(r"^(Watched|Rewatched) on ", txt) and len(paras) <= 2:
+            continue
+        out.append(txt)
+    return "\n\n".join(out), spoiler
+
+
+def update_letterboxd(today):
+    import xml.etree.ElementTree as ET
+    users = [u.strip() for u in CRITICS_USERS.read_text(encoding="utf-8").splitlines()
+             if u.strip() and not u.strip().startswith("#")] if CRITICS_USERS.exists() else []
+    store = json.loads(CRITICS_FILE.read_text(encoding="utf-8")) if CRITICS_FILE.exists() else {"members": {}, "entries": {}}
+    ns = {"letterboxd": "https://letterboxd.com", "tmdb": "https://themoviedb.org", "dc": "http://purl.org/dc/elements/1.1/"}
+    added = 0
+    for user in users:
+        req = urllib.request.Request(f"https://letterboxd.com/{user}/rss/",
+                                     headers={"User-Agent": "Mozilla/5.0 (compatible; mubi-woobi personal feed reader)"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            root = ET.fromstring(r.read())
+        chan = root.find("channel")
+        name = None
+        for item in chan.findall("item"):
+            fid = _xml_text(item, "tmdb:movieId", ns)
+            if not fid.isdigit():
+                continue                                   # lists etc.
+            name = name or _xml_text(item, "dc:creator", ns)
+            guid = _xml_text(item, "guid", None) or _xml_text(item, "link", None)
+            text, spoiler = review_text(_xml_text(item, "description", None))
+            rating = _xml_text(item, "letterboxd:memberRating", ns)
+            entry = {"user": user, "tmdb_id": int(fid), "film": _xml_text(item, "letterboxd:filmTitle", ns),
+                     "year": _xml_text(item, "letterboxd:filmYear", ns),
+                     "rating": float(rating) if rating else None,
+                     "liked": _xml_text(item, "letterboxd:memberLike", ns) == "Yes",
+                     "rewatch": _xml_text(item, "letterboxd:rewatch", ns) == "Yes",
+                     "watched": _xml_text(item, "letterboxd:watchedDate", ns) or None,
+                     "text": text[:4000], "spoiler": spoiler, "link": _xml_text(item, "link", None)}
+            if guid not in store["entries"]:
+                added += 1
+            store["entries"][guid] = entry
+        store["members"][user] = {"name": name or user, "url": f"https://letterboxd.com/{user}/", "checked": today}
+    CRITICS_FILE.write_text(json.dumps(store, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return len(users), added, len(store["entries"])
+
+
 # ---------------------------------------------------------------- export
 
 def export_site(films, periods, state):
@@ -411,6 +477,19 @@ def export_site(films, periods, state):
         for r in json.loads(NEW_FILE.read_text(encoding="utf-8")).get("films", []):
             if r.get("tmdb_id"):
                 arrived[r["tmdb_id"]] = max(r["date"], arrived.get(r["tmdb_id"], ""))
+
+    reviews = {}
+    if CRITICS_FILE.exists():
+        cstore = json.loads(CRITICS_FILE.read_text(encoding="utf-8"))
+        names = {u: m.get("name") or u for u, m in cstore.get("members", {}).items()}
+        for e in cstore.get("entries", {}).values():
+            if e.get("user") not in names:
+                continue                                   # member removed from the list
+            reviews.setdefault(e["tmdb_id"], []).append({
+                "u": names[e["user"]], "un": e["user"], "r": e.get("rating"), "lk": e.get("liked"), "rw": e.get("rewatch"),
+                "d": e.get("watched"), "x": e.get("text") or "", "s": e.get("spoiler"), "l": e.get("link")})
+        for v in reviews.values():
+            v.sort(key=lambda r: (bool(r["x"]), r["d"] or ""), reverse=True)
 
     vectors = {}
     if EMBED_FILE.exists():
@@ -445,6 +524,8 @@ def export_site(films, periods, state):
             out[-1]["cs"] = coming[fid]
         if fid in arrived:
             out[-1]["na"] = arrived[fid]
+        if fid in reviews:
+            out[-1]["rv"] = reviews[fid]
         vec = vectors.get(fid)
         if vec and len(vec) == EMBED_MODEL["dim"]:
             out[-1]["vi"] = len(vec_blob) // EMBED_MODEL["dim"]
@@ -548,6 +629,11 @@ def main():
                 print(f"coming soon: {n_cs} films ({n_un} not matched to TMDB)")
             except Exception as e:
                 print(f"  ! coming soon skipped: {e}")
+            try:
+                n_u, n_new, n_all = update_letterboxd(today)
+                print(f"letterboxd: {n_u} member(s), {n_new} new entries, {n_all} kept")
+            except Exception as e:
+                print(f"  ! letterboxd skipped: {e}")
             try:
                 n_na, n_un = update_new_arrivals(tmdb, films, today)
                 print(f"new arrivals: {n_na} films ({n_un} not matched to TMDB)")
