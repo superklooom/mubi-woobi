@@ -16,7 +16,7 @@ let UI = store.get("uiLang", "he") === "en" ? "en" : "he";
 
 const T = {
   he: {
-    langBtn: "EN", langBtnTitle: "Switch to English",
+    langBtn: "EN", langBtnTitle: "Switch to English", homeTitle: "חזרה לעמוד הראשי, בלי חיפושים ומסננים",
     toHockney: "☀ Hockney", toHockneyTitle: "מעבר לצבעים בהשראת דייוויד הוקני", toDark: "☾ כהה", toDarkTitle: "מעבר לתצוגה הכהה",
     comingChip: "🗓 בקרוב במובי", comingCount: (n) => `${n} סרטים שעולים בקרוב למובי`,
     comingFrom: (d) => `עולה למובי ב־${d}`, comingShort: (d) => `מ־${d}`, comingFromWord: "מ־",
@@ -61,7 +61,7 @@ const T = {
       אתר אישי, לא קשור ל־MUBI.`,
   },
   en: {
-    langBtn: "עב", langBtnTitle: "מעבר לעברית",
+    langBtn: "עב", langBtnTitle: "מעבר לעברית", homeTitle: "Back to the start, with no search or filters",
     toHockney: "☀ Hockney", toHockneyTitle: "Switch to colours inspired by David Hockney", toDark: "☾ Dark", toDarkTitle: "Switch to the dark look",
     comingChip: "🗓 Coming soon", comingCount: (n) => `${n} films coming soon to MUBI`,
     comingFrom: (d) => `On MUBI from ${d}`, comingShort: (d) => `From ${d}`, comingFromWord: "From",
@@ -179,6 +179,7 @@ function applyStatic() {
   $$("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
   $("#q").placeholder = t(S.smart ? "smartPh" : "searchPh");
   renderSmartStatus();
+  $$("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle)));
   $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
   $("#filters").setAttribute("aria-label", t("filters"));
   const hockney = document.documentElement.getAttribute("data-theme") === "hockney";
@@ -209,6 +210,11 @@ function setLang(l) {
 applyStatic();
 $("#meta").textContent = t("loading");
 $("#langToggle").addEventListener("click", () => setLang(UI === "he" ? "en" : "he"));
+$("#homeLink").addEventListener("click", (ev) => {
+  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;  // let "open in new tab" work
+  ev.preventDefault();
+  location.href = location.pathname;  // same page, no #search state: a fresh load
+});
 $("#themeToggle").addEventListener("click", () => {
   const root = document.documentElement, next = root.getAttribute("data-theme") === "hockney" ? "dark" : "hockney";
   if (next === "hockney") root.setAttribute("data-theme", "hockney"); else root.removeAttribute("data-theme");

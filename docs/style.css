@@ -279,3 +279,7 @@ html[data-theme=hockney] .foot a { color: #fff; }
 .d h2 { padding-inline-end: 38px; }
 html[dir=rtl] .d h2, html[dir=rtl] .d .orig { text-align: right; }
 html[dir=ltr] .d h2, html[dir=ltr] .d .orig { text-align: left; }
+
+/* the site title is a link home */
+.brand h1 a { color: inherit; text-decoration: none; }
+.brand h1 a:hover { opacity: .85; }
