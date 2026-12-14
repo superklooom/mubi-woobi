@@ -312,3 +312,16 @@ html[dir=ltr] .d h2, html[dir=ltr] .d .orig { text-align: left; }
 .rel-mine { font-size: 11px; color: var(--new); font-weight: 700; }
 html[dir=rtl] .rel-t { text-align: right; }
 .section-title.rel-title { text-transform: none; letter-spacing: .02em; font-size: 13px; }
+
+/* related films: a bit larger, with ratings */
+.related { gap: 16px; }
+.rel { flex: 0 0 132px; gap: 4px; }
+.rel img, .rel-ph { width: 132px; height: 198px; }
+.rel-t { font-size: 15px; }
+.rel-m { font-size: 12.5px; }
+.rel-r { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; color: var(--muted); }
+.rel-r b { font-size: 13px; }
+.rel-mine { font-size: 12px; }
+@media (max-width: 860px) { .rel { flex-basis: 116px; } .rel img, .rel-ph { width: 116px; height: 174px; } }
+.rel-r > span { unicode-bidi: isolate; white-space: nowrap; }
+.rel-r { gap: 2px 10px; }

@@ -693,6 +693,7 @@ function relatedHtml(f) {
       ${x.p ? `<img loading="lazy" src="${IMG}w154${x.p}" alt="">` : `<span class="rel-ph">${esc(x.ot || x.t)}</span>`}
       <span class="rel-t" dir="auto">${esc(titleOf(x))}</span>
       <span class="rel-m">${[x.y, note].filter(Boolean).map(esc).join(" · ")}</span>
+      ${x.ir || x.tr ? `<span class="rel-r">${x.ir ? `<span dir="ltr">IMDb <b class="score">${x.ir.toFixed(1)}</b></span>` : ""}${x.tr ? `<span dir="ltr">TMDB <b class="score">${x.tr.toFixed(1)}</b></span>` : ""}</span>` : ""}
       ${x.av[mine] ? `<span class="rel-mine">${esc(t("inMine", country(mine)))}</span>` : ""}
     </button>`).join("")}</div>`).join("");
 }
