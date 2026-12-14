@@ -180,3 +180,102 @@ body.coming-mode .sort { visibility: hidden; }
 html[dir=rtl] .card h3, html[dir=rtl] .cs-body > * { text-align: right; }
 html[dir=ltr] .card h3, html[dir=ltr] .cs-body > * { text-align: left; }
 #q { min-width: 0; }
+
+/* theme toggle */
+.themebtn { margin-inline-start: auto; }
+#langToggle { margin-inline-start: 8px; }
+body, .top, .card h3, .filters, dialog, .foot { transition: background-color .35s ease, color .35s ease, border-color .35s ease; }
+
+/* ===================== Hockney theme =====================
+   Colours from a sunny pool scene: sky, pool turquoise, pink wall, red-orange shade, palm green, terracotta deck. */
+html[data-theme=hockney] {
+  --sky: #1f9fd8; --sky-2: #4bb9e6; --pool: #1fb3b6; --pool-deep: #0f8b97; --pool-light: #a6e6e1;
+  --pink: #f6bbb0; --pink-pale: #fdeee8; --orange: #e5431c; --deck: #d9774f; --palm: #2c8a4c;
+  --bg: var(--pink-pale); --surface: #ffffff; --surface-2: #fbe1d9; --line: #f0c8bc;
+  --text: #12324a; --muted: #5b7683; --accent: var(--orange); --accent-ink: #ffffff;
+  --new: var(--palm); --gone: #c23518; --rating: var(--orange);
+  color-scheme: light;
+}
+html[data-theme=hockney] body { background: var(--bg); color: var(--text); }
+html[data-theme=hockney] a { color: var(--pool-deep); }
+
+/* header = sky, with a pool-edge stripe */
+html[data-theme=hockney] .top { background: linear-gradient(180deg, var(--sky) 0%, var(--sky-2) 100%); backdrop-filter: none;
+  border-bottom: 0; box-shadow: 0 6px 0 var(--pool), 0 10px 0 var(--pool-light); color: #fff; }
+html[data-theme=hockney] .brand h1 { color: #fff; }
+html[data-theme=hockney] .top .muted { color: rgba(255,255,255,.88); }
+html[data-theme=hockney] .langbtn, html[data-theme=hockney] .smartbtn, html[data-theme=hockney] #toggleFilters {
+  color: #fff; border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); }
+html[data-theme=hockney] .langbtn:hover, html[data-theme=hockney] .smartbtn:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,.2); }
+html[data-theme=hockney] .smartbtn.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+html[data-theme=hockney] .smartstatus { color: #fff; }
+html[data-theme=hockney] .smartstatus.err { color: #ffe1d8; }
+html[data-theme=hockney] .chip { color: #fff; border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.1); }
+html[data-theme=hockney] .chip:hover { background: rgba(255,255,255,.22); color: #fff; }
+html[data-theme=hockney] .chip.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+html[data-theme=hockney] .chip.soon { border-color: #fff; color: #fff; }
+html[data-theme=hockney] #q, html[data-theme=hockney] .filters input[type=text], html[data-theme=hockney] .filters input[type=number],
+html[data-theme=hockney] .filters select, html[data-theme=hockney] .sort select { border-color: var(--line); }
+html[data-theme=hockney] #q { border-color: #fff; }
+html[data-theme=hockney] #q:focus, html[data-theme=hockney] .filters input:focus, html[data-theme=hockney] .filters select:focus,
+html[data-theme=hockney] .sort select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(229,67,28,.3); }
+
+/* filters */
+html[data-theme=hockney] .layout { padding-top: 30px; }
+html[data-theme=hockney] .filters h2 { color: var(--pool-deep); }
+html[data-theme=hockney] .filters section { border-color: var(--line); }
+html[data-theme=hockney] .btn { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+html[data-theme=hockney] .btn.ghost { background: transparent; }
+html[data-theme=hockney] .btn.on, html[data-theme=hockney] .btn.apply, html[data-theme=hockney] .actions a.primary {
+  background: var(--orange); border-color: var(--orange); color: #fff; }
+html[data-theme=hockney] .actions a.btn { color: var(--text); }
+html[data-theme=hockney] .actions a.primary { color: #fff; }
+html[data-theme=hockney] .actions a.wa { background: #25d366; border-color: #25d366; color: #062b14; }
+
+/* cards */
+html[data-theme=hockney] .poster { background: var(--pink); box-shadow: 0 10px 22px -12px rgba(18,50,74,.45); }
+html[data-theme=hockney] .poster .ph { background: linear-gradient(160deg, var(--pink) 0%, var(--pink) 48%, var(--orange) 48.5%, #c9361a 100%); color: #fff; }
+html[data-theme=hockney] .badge { background: rgba(18,50,74,.8); color: #fff; }
+html[data-theme=hockney] .badge.new { background: var(--palm); color: #fff; }
+html[data-theme=hockney] .badge.gone { background: var(--gone); color: #fff; }
+html[data-theme=hockney] .badge.seen { background: #fff; color: var(--text); }
+html[data-theme=hockney] .badge.soon { background: var(--orange); color: #fff; }
+html[data-theme=hockney] .card h3 { color: var(--text); }
+html[data-theme=hockney] .card .rate b { color: var(--text); }
+html[data-theme=hockney] .score, html[data-theme=hockney] .card .rate b.score, html[data-theme=hockney] .facts b.score { color: var(--orange); }
+
+/* coming soon list */
+html[data-theme=hockney] .cs-row { border-color: var(--line); color: var(--text); }
+html[data-theme=hockney] .cs-row:hover { background: #fff; }
+html[data-theme=hockney] .cs-ph { background: var(--pink); }
+html[data-theme=hockney] .cs-when strong { color: var(--orange); }
+html[data-theme=hockney] .cs-already { color: var(--palm); }
+
+/* film window */
+html[data-theme=hockney] dialog { background: #fff; color: var(--text); border-color: var(--line); }
+html[data-theme=hockney] dialog::backdrop { background: rgba(15,90,120,.55); }
+html[data-theme=hockney] .close { background: var(--surface-2); color: var(--text); }
+html[data-theme=hockney] .tag { background: var(--pink-pale); border-color: var(--line); }
+html[data-theme=hockney] .tag.mine { border-color: var(--orange); color: var(--orange); }
+html[data-theme=hockney] .section-title { color: var(--pool-deep); }
+html[data-theme=hockney] .soon-banner { background: var(--orange); color: #fff; }
+html[data-theme=hockney] .actions.share { border-color: var(--line); }
+
+/* footer = the pool */
+html[data-theme=hockney] .foot { max-width: none; background: repeating-linear-gradient(170deg, var(--pool) 0 18px, #29bfc0 18px 30px);
+  color: #eafffd; border-top: 6px solid #fff; }
+html[data-theme=hockney] .foot a { color: #fff; }
+
+@media (max-width: 860px) {
+  html[data-theme=hockney] .filters { background: #fff; }
+}
+/* only cast the mobile filter panel's shadow while it is open (it peeked in from the edge) */
+@media (max-width: 860px) {
+  .filters, [dir=ltr] .filters { box-shadow: none; }
+  .filters.open { box-shadow: -10px 0 40px rgba(0,0,0,.35); }
+  [dir=ltr] .filters.open { box-shadow: 10px 0 40px rgba(0,0,0,.35); }
+}
+/* film window: keep titles clear of the close button and aligned with the page */
+.d h2 { padding-inline-end: 38px; }
+html[dir=rtl] .d h2, html[dir=rtl] .d .orig { text-align: right; }
+html[dir=ltr] .d h2, html[dir=ltr] .d .orig { text-align: left; }

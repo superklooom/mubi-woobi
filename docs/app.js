@@ -17,6 +17,7 @@ let UI = store.get("uiLang", "he") === "en" ? "en" : "he";
 const T = {
   he: {
     langBtn: "EN", langBtnTitle: "Switch to English",
+    toHockney: "☀ Hockney", toHockneyTitle: "מעבר לצבעים בהשראת דייוויד הוקני", toDark: "☾ כהה", toDarkTitle: "מעבר לתצוגה הכהה",
     comingChip: "🗓 בקרוב במובי", comingCount: (n) => `${n} סרטים שעולים בקרוב למובי`,
     comingFrom: (d) => `עולה למובי ב־${d}`, comingShort: (d) => `מ־${d}`, comingFromWord: "מ־",
     comingNote: "כל הסרטים שהוכרזו כעולים בקרוב למובי, לפי תאריך. הרשימה לא תלויה בחיפוש ובמסננים.",
@@ -61,6 +62,7 @@ const T = {
   },
   en: {
     langBtn: "עב", langBtnTitle: "מעבר לעברית",
+    toHockney: "☀ Hockney", toHockneyTitle: "Switch to colours inspired by David Hockney", toDark: "☾ Dark", toDarkTitle: "Switch to the dark look",
     comingChip: "🗓 Coming soon", comingCount: (n) => `${n} films coming soon to MUBI`,
     comingFrom: (d) => `On MUBI from ${d}`, comingShort: (d) => `From ${d}`, comingFromWord: "From",
     comingNote: "Every film announced as coming soon to MUBI, by date. Search and filters don't apply here.",
@@ -179,6 +181,9 @@ function applyStatic() {
   renderSmartStatus();
   $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
   $("#filters").setAttribute("aria-label", t("filters"));
+  const hockney = document.documentElement.getAttribute("data-theme") === "hockney";
+  $("#themeToggle").textContent = t(hockney ? "toDark" : "toHockney");
+  $("#themeToggle").title = t(hockney ? "toDarkTitle" : "toHockneyTitle");
   $("#langToggle").textContent = t("langBtn");
   $("#langToggle").title = t("langBtnTitle");
   $("#credits").innerHTML = t("credits");
@@ -204,6 +209,12 @@ function setLang(l) {
 applyStatic();
 $("#meta").textContent = t("loading");
 $("#langToggle").addEventListener("click", () => setLang(UI === "he" ? "en" : "he"));
+$("#themeToggle").addEventListener("click", () => {
+  const root = document.documentElement, next = root.getAttribute("data-theme") === "hockney" ? "dark" : "hockney";
+  if (next === "hockney") root.setAttribute("data-theme", "hockney"); else root.removeAttribute("data-theme");
+  store.set("theme", next);
+  applyStatic();
+});
 init();
 
 async function init() {
