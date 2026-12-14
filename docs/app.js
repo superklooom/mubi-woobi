@@ -217,6 +217,9 @@ function setLang(l) {
 }
 
 // ---------- boot
+// home-screen app: offline copy of the site and catalogue
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if (document.documentElement.getAttribute("data-theme") === "hockney") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#1f9fd8");
 // a browser may keep an old copy of the page for a few minutes: if a newer version is live, load it (once)
 (async () => {
   const mine = document.querySelector('meta[name="build"]')?.content;
@@ -241,6 +244,7 @@ $("#themeToggle").addEventListener("click", () => {
   const root = document.documentElement, next = root.getAttribute("data-theme") === "hockney" ? "dark" : "hockney";
   if (next === "hockney") root.setAttribute("data-theme", "hockney"); else root.removeAttribute("data-theme");
   store.set("theme", next);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "hockney" ? "#1f9fd8" : "#0f0f11");
   applyStatic();
 });
 init();

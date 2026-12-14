@@ -381,3 +381,6 @@ dialog { overflow-x: hidden; }
 .d-related:empty { display: none; }
 .d-related .related { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
 @media (max-width: 860px) { .d-related .related { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } }
+
+/* home-screen app on iPhone: keep the header clear of the notch / status bar */
+.top { padding-top: max(14px, env(safe-area-inset-top)); }
