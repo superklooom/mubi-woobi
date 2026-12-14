@@ -544,8 +544,8 @@ function renderDetail(f) {
         <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(shareText(f))}" target="_blank" rel="noopener">${t("shareWa")}</a>
         <button class="btn ghost" data-copy>${t("copyLink")}</button>
       </div>
-      ${relatedHtml(f)}
-    </div></div>`;
+    </div>
+    <div class="d-related">${relatedHtml(f)}</div></div>`;
   $$("#detailBody [data-rel]").forEach((b) => b.addEventListener("click", () => {
     openDetail(+b.dataset.rel);
     $("#detail").scrollTop = 0;
