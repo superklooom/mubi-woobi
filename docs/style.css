@@ -400,3 +400,12 @@ html[dir=rtl] .review { border-radius: 10px 0 0 10px; }
 .rv-link { font-size: 13px; font-weight: 700; text-decoration: none; }
 html[data-theme=hockney] .review { background: #fff4ef; }
 .card .rate { flex-wrap: wrap; gap: 2px 10px; } .card .rate > span { white-space: nowrap; }
+
+/* desktop: filters hug the page edge (left in English, right in Hebrew) with clear space before the films */
+@media (min-width: 861px) {
+  .layout { max-width: none; margin: 0; grid-template-columns: 280px minmax(0, 1fr); column-gap: 56px; padding-inline: 24px 32px; }
+  .filters { padding-inline-end: 18px; border-inline-end: 1px solid var(--line); }
+  .foot { max-width: none; }
+}
+.searchbar > * { flex: none; }
+.searchbar > #q { flex: 1 1 auto; min-width: 0; }
