@@ -113,7 +113,7 @@ def build(today, site_url, simulate_new=0):
 
     html_body = render(today, site_url, films, current, new, new_list, upcoming, newly_announced | date_changed)
     n_new = len(new_list)
-    subject = (f"MUBI Recap · {en_date(today)}: "
+    subject = (f"Mubi-Woobi News · {en_date(today)}: "
                + (f"{n_new} new films" if n_new != 1 else "1 new film") + f" · {len(upcoming)} coming soon")
     text = plain_text(today, site_url, films, new, new_list, upcoming)
     has_news = bool(new_list or newly_announced or date_changed)
@@ -253,12 +253,12 @@ def render(today, site_url, films, current, new, new_list, upcoming, newly_annou
     section = lambda title, sub: (f'<tr><td style="padding:22px 2px 10px"><div style="font-size:12px;letter-spacing:.08em;color:#a07a1f;font-weight:800">{sub}</div>'
                                   f'<div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#111">{title}</div></td></tr>')
     return f'''<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><title>MUBI Recap</title></head>
+<meta name="color-scheme" content="light"><title>Mubi-Woobi News</title></head>
 <body style="margin:0;background:{BG};font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{BG}"><tr><td align="center" style="padding:20px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;text-align:left">
   <tr><td style="background:#0f0f11;border-radius:14px;padding:22px 22px 20px">
-    <div style="font-family:Georgia,serif;font-size:28px;font-weight:700;color:#f2efe8">MUBI Recap</div>
+    <div style="font-family:Georgia,serif;font-size:28px;font-weight:700;color:#f2efe8">Mubi-Woobi News</div>
     <div style="color:#c9c5bd;font-size:14px;margin-top:4px">{e(en_date(today, weekday=True, year=True))}</div>
     <div style="margin-top:14px">
       <span style="display:inline-block;background:{ACCENT};color:{INK};border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;margin:0 6px 6px 0">{len(new_list)} new today</span>
@@ -278,7 +278,7 @@ def render(today, site_url, films, current, new, new_list, upcoming, newly_annou
 
 
 def plain_text(today, site_url, films, new, new_list, upcoming):
-    lines = [f"MUBI Recap · {en_date(today, year=True)}", "", f"New on MUBI today ({len(new_list)}):"]
+    lines = [f"Mubi-Woobi News · {en_date(today, year=True)}", "", f"New on MUBI today ({len(new_list)}):"]
     for i in new_list[:MAX_NEW]:
         f = films[i]
         lines.append(f"- {f['title']} ({f.get('year')}) · {', '.join(country(c) for c in sorted(new[i]))} · {site_url}#film={i}")
@@ -298,7 +298,7 @@ def send(subject, html_body, text):
         raise SystemExit("Missing secrets: SMTP_USER, SMTP_PASS and MAIL_TO")
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = formataddr(("MUBI Recap", user))
+    msg["From"] = formataddr(("Mubi-Woobi News", user))
     msg["To"] = user
     msg["Bcc"] = ", ".join(to)
     msg["Message-ID"] = make_msgid(domain=user.split("@")[-1])
