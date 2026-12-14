@@ -3,3 +3,6 @@ mubi.sqlite
 __pycache__/
 tests/demo_data/
 *.pyc
+collector/node_modules/
+collector/package-lock.json
+docs/data/*.bin

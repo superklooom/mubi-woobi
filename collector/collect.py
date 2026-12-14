@@ -16,6 +16,7 @@ Usage:
 Availability data: JustWatch (via TMDB). Metadata: TMDB. Ratings: IMDb non-commercial datasets.
 """
 import argparse
+import base64
 import csv
 import datetime as dt
 import gzip
@@ -39,6 +40,8 @@ FILMS_FILE = DATA / "films.jsonl"
 PERIODS_FILE = DATA / "availability_periods.csv"
 LOG_FILE = DATA / "collection_log.csv"
 STATE_FILE = DATA / "state.json"
+EMBED_FILE = DATA / "embeddings.jsonl"
+EMBED_MODEL = {"model": "Xenova/multilingual-e5-small", "dtype": "q8", "dim": 384}
 
 IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"
 TZ = ZoneInfo("Europe/Copenhagen")
@@ -273,6 +276,15 @@ def export_site(films, periods, state):
         elif p["last_seen"] >= cutoff:
             removed.setdefault(p["tmdb_id"], {})[p["country"]] = p["last_seen"]
 
+    vectors = {}
+    if EMBED_FILE.exists():
+        with EMBED_FILE.open(encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    r = json.loads(line)
+                    vectors[r["id"]] = base64.b64decode(r["e"])
+    vec_blob = bytearray()
+
     out, overviews = [], {}
     for fid in sorted(set(avail) | set(removed)):
         f = films.get(fid)
@@ -291,6 +303,10 @@ def export_site(films, periods, state):
             "im": f.get("imdb_id"), "ir": f.get("imdb_rating"), "iv": f.get("imdb_votes"),
             "av": av, "rm": rm,
         })
+        vec = vectors.get(fid)
+        if vec and len(vec) == EMBED_MODEL["dim"]:
+            out[-1]["vi"] = len(vec_blob) // EMBED_MODEL["dim"]
+            vec_blob += vec
         overviews[fid] = {"en": f.get("overview") or "", "he": f.get("overview_he") or ""}
 
     catalog = {
@@ -299,8 +315,10 @@ def export_site(films, periods, state):
         "region_baseline": state.get("region_baseline", {}),
         "regions": state.get("regions", []),
         "films": out,
+        "embed": {**EMBED_MODEL, "count": len(vec_blob) // EMBED_MODEL["dim"]},
     }
     (SITE_DATA / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (SITE_DATA / "vectors.bin").write_bytes(bytes(vec_blob))
     (SITE_DATA / "overviews.json").write_text(json.dumps(overviews, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(out)
 

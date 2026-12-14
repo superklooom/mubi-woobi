@@ -47,6 +47,18 @@ jobs:
             python collector/collect.py --export-only
           fi
 
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'push'
+        with:
+          node-version: "20"
+
+      - name: Smart search embeddings
+        if: github.event_name != 'push'
+        run: |
+          npm install --prefix collector --no-audit --no-fund
+          node collector/embed.mjs --test
+          python collector/collect.py --export-only
+
       - name: Commit data
         run: |
           git config user.name "mubi-explorer-bot"

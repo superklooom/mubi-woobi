@@ -1,0 +1,9 @@
+{
+  "name": "mubi-woobi-embed",
+  "private": true,
+  "type": "module",
+  "description": "Computes film embeddings for smart search (same model the browser uses).",
+  "dependencies": {
+    "@huggingface/transformers": "^3.0.0"
+  }
+}
