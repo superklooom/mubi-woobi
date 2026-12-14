@@ -72,7 +72,7 @@ async function main() {
 // sanity check: a few free-text queries and their top matches
 async function selfTest(extract, films, store) {
   const byId = new Map(films.map((f) => [f.id, f]));
-  const vecs = [...store.values()].map((r) => ({ id: r.id, v: new Int8Array(Buffer.from(r.e, "base64").buffer.slice(0)) }));
+  const vecs = [...store.values()].map((r) => ({ id: r.id, v: (() => { const b = Buffer.from(r.e, "base64"); return new Int8Array(b.buffer, b.byteOffset, b.length); })() }));
   const queries = ["דרמה יפנית שקטה על משפחה", "vampire horror", "סרט על התבגרות בצרפת", "documentary about music",
     "something like In the Mood for Love", "מערבון"];
   for (const q of queries) {

@@ -17,6 +17,12 @@ let UI = store.get("uiLang", "he") === "en" ? "en" : "he";
 const T = {
   he: {
     langBtn: "EN", langBtnTitle: "Switch to English",
+    smartBtn: "✨ חיפוש חכם", smartPh: "תארו במילים חופשיות את הסרט שאתם מחפשים…",
+    smartLoading: (p) => `טוען את מודל החיפוש החכם${p != null ? ` · ${p}%` : "…"} (פעם אחת, כ־120MB)`,
+    smartThinking: "מחפש לפי משמעות…", smartReady: "חיפוש חכם פעיל: התוצאות ממוינות לפי קרבה במשמעות למה שכתבתם.",
+    smartFail: "החיפוש החכם לא הצליח להיטען. בדקו את החיבור ונסו שוב.",
+    smartNoData: "החיפוש החכם עוד לא זמין: הנתונים שלו ייווצרו בהרצה היומית הבאה.",
+    smartResults: (n) => `${n} הסרטים הקרובים ביותר במשמעות`,
     searchPh: "חיפוש לפי שם, במאי או שחקן", filters: "מסננים",
     notInMine: (c) => `לא זמין ב${c}`, addedWeek: "נוסף השבוע", addedMonth: "נוסף החודש", leftRecently: "ירד לאחרונה",
     unwatchedChip: "לא נצפו", watchlist: "רשימת הצפייה", myCountry: "המדינה שלי", availability: "זמינות",
@@ -50,6 +56,12 @@ const T = {
   },
   en: {
     langBtn: "עב", langBtnTitle: "מעבר לעברית",
+    smartBtn: "✨ Smart search", smartPh: "Describe the film you're looking for, in your own words…",
+    smartLoading: (p) => `Loading the smart search model${p != null ? ` · ${p}%` : "…"} (once, about 120MB)`,
+    smartThinking: "Searching by meaning…", smartReady: "Smart search is on: results are ranked by how close they are in meaning to what you wrote.",
+    smartFail: "Smart search couldn't load. Check your connection and try again.",
+    smartNoData: "Smart search isn't available yet: its data will be built in the next daily run.",
+    smartResults: (n) => `${n} closest films by meaning`,
     searchPh: "Search by title, director or actor", filters: "Filters",
     notInMine: (c) => `Not available in ${c}`, addedWeek: "Added this week", addedMonth: "Added this month", leftRecently: "Recently left",
     unwatchedChip: "Not watched", watchlist: "Watchlist", myCountry: "My country", availability: "Availability",
@@ -119,10 +131,11 @@ const watchlist = new Set(store.get("watchlist", []));
 // ---------- state
 const DEFAULTS = { q: "", availIn: "", notInMine: false, added: "", removed: false, prodCountry: "", historic: true, lang: "",
   genre: "", director: "", actor: "", yearFrom: "", yearTo: "", rtMin: "", rtMax: "", imdbMin: "", tmdbMin: "",
-  unwatched: false, watchlistOnly: false, sort: "added" };
+  unwatched: false, watchlistOnly: false, sort: "added", smart: false };
 let S = { ...DEFAULTS };
 let mine = store.get("myCountry", "DK");
 let DATA = null, FILMS = [], REGIONS = [], results = [], shown = 0, overviews = null, openFilm = null;
+let vectors = null, embedder = null, smartState = "off", smartPct = null, qVec = null, qVecFor = "", embedSeq = 0, smartLoad = null;
 
 const daysAgo = (n) => { const d = new Date(DATA.data_date + "T12:00:00"); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -152,6 +165,8 @@ function applyStatic() {
     el.textContent = k === "notInMine" ? t(k, country(mine)) : t(k);
   });
   $$("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+  $("#q").placeholder = t(S.smart ? "smartPh" : "searchPh");
+  renderSmartStatus();
   $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
   $("#filters").setAttribute("aria-label", t("filters"));
   $("#langToggle").textContent = t("langBtn");
@@ -201,6 +216,8 @@ async function init() {
   readHash();
   bind();
   syncControls();
+  applyStatic();
+  if (S.smart) ensureSmart();
   run();
   openFromHash(linkedFilm);
 }
@@ -242,7 +259,13 @@ function bind() {
     else S[q] = !S[q];
     syncControls(); run();
   }));
-  $("#reset").addEventListener("click", () => { S = { ...DEFAULTS }; syncControls(); run(); });
+  $("#reset").addEventListener("click", () => { S = { ...DEFAULTS }; syncControls(); applyStatic(); run(); });
+  $("#smartToggle").addEventListener("click", () => {
+    S.smart = !S.smart;
+    syncControls(); applyStatic();
+    if (S.smart) { ensureSmart(); $("#q").focus(); }
+    run();
+  });
   $("#toggleFilters").addEventListener("click", () => {
     const open = $("#filters").classList.toggle("open");
     $("#toggleFilters").setAttribute("aria-expanded", open);
@@ -258,7 +281,7 @@ function bind() {
   new IntersectionObserver((en) => { if (en[0].isIntersecting) renderMore(); }, { rootMargin: "800px" }).observe($("#sentinel"));
   window.addEventListener("hashchange", () => {
     if (new URLSearchParams(location.hash.slice(1)).has("film")) { openFromHash(); return; }
-    readHash(); syncControls(); run(false);
+    readHash(); syncControls(); applyStatic(); if (S.smart) ensureSmart(); run(false);
   });
 }
 
@@ -269,6 +292,8 @@ function syncControls() {
     if (el.type === "checkbox") el.checked = !!v; else el.value = v;
   }
   $("#myCountry").value = mine;
+  $("#smartToggle").classList.toggle("on", !!S.smart);
+  $("#smartToggle").setAttribute("aria-pressed", !!S.smart);
   const quickOn = { notInMine: S.notInMine, added7: S.added === "7", added30: S.added === "30", removed: S.removed,
     unwatched: S.unwatched, watchlistOnly: S.watchlistOnly };
   $$("[data-quick]").forEach((b) => b.classList.toggle("on", !!quickOn[b.dataset.quick]));
@@ -276,7 +301,9 @@ function syncControls() {
 
 // ---------- filtering
 function run(writeHash = true) {
-  const q = norm(S.q), dq = norm(S.director), aq = norm(S.actor);
+  const smartQuery = S.smart && S.q.trim().length > 1 ? S.q.trim() : "";
+  if (smartQuery && !(qVec && qVecFor === smartQuery)) { requestEmbed(smartQuery); if (writeHash) writeHashState(); return; }
+  const q = smartQuery ? "" : norm(S.q), dq = norm(S.director), aq = norm(S.actor);
   const cc = S.availIn;
   const prod = S.prodCountry ? new Set([S.prodCountry, ...(S.historic ? PREDECESSORS[S.prodCountry] || [] : [])]) : null;
   const yf = +S.yearFrom || 0, yt = +S.yearTo || 9999, rmin = +S.rtMin || 0, rmax = +S.rtMax || 9999;
@@ -307,6 +334,18 @@ function run(writeHash = true) {
     return true;
   });
 
+  if (smartQuery) {
+    const scored = [];
+    for (const f of results) if (f.vi != null) scored.push([similarity(f.vi), f]);
+    scored.sort((a, b) => b[0] - a[0]);
+    results = scored.slice(0, SMART_LIMIT).map(([sc, f]) => ((f._score = sc), f));
+    $("#count").textContent = t("smartResults", num(results.length));
+    $("#closeFilters").textContent = t("showN", num(results.length));
+    $("#empty").hidden = results.length > 0;
+    $("#grid").innerHTML = ""; shown = 0; renderMore();
+    if (writeHash) writeHashState();
+    return;
+  }
   const by = {
     added: (f) => (S.removed ? lastRemoval(f, cc) : newestAdd(f, cc)) || "0",
     imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
@@ -420,6 +459,85 @@ function renderDetail(f) {
     renderDetail(f);
     const keep = shown; run(false); while (shown < keep && shown < results.length) renderMore();
   }));
+}
+
+// ---------- smart search (meaning-based, runs in the browser)
+const SMART_LIMIT = 120;
+
+function renderSmartStatus() {
+  const el = $("#smartStatus");
+  if (!el) return;
+  const msg = !S.smart ? "" : smartState === "loading" ? t("smartLoading", smartPct) : smartState === "thinking" ? t("smartThinking")
+    : smartState === "fail" ? t("smartFail") : smartState === "nodata" ? t("smartNoData") : smartState === "ready" ? t("smartReady") : "";
+  el.textContent = msg;
+  el.hidden = !msg;
+  el.classList.toggle("err", smartState === "fail" || smartState === "nodata");
+}
+function setSmart(state) { smartState = state; renderSmartStatus(); }
+
+function ensureSmart() {
+  if (smartLoad) return smartLoad;
+  if (!DATA?.embed?.count) { setSmart("nodata"); return Promise.resolve(false); }
+  setSmart("loading");
+  smartLoad = (async () => {
+    try {
+      const [buf, emb] = await Promise.all([
+        fetch("data/vectors.bin", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("vectors " + r.status); return r.arrayBuffer(); }),
+        loadEmbedder(),
+      ]);
+      vectors = new Int8Array(buf);
+      embedder = emb;
+      setSmart("ready");
+      return true;
+    } catch (e) {
+      console.error("smart search:", e);
+      smartLoad = null;
+      setSmart("fail");
+      return false;
+    }
+  })();
+  return smartLoad;
+}
+
+async function loadEmbedder() {
+  if (window.MGE_EMBEDDER_OVERRIDE) return window.MGE_EMBEDDER_OVERRIDE;  // used by tests
+  const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+  env.allowLocalModels = false;
+  const files = {};
+  const extract = await pipeline("feature-extraction", DATA.embed.model, {
+    dtype: DATA.embed.dtype,
+    progress_callback: (p) => {
+      if (p.status !== "progress" || !p.total) return;
+      files[p.file] = [p.loaded, p.total];
+      const [l, tt] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+      const pct = Math.round((100 * l) / tt);
+      if (pct !== smartPct) { smartPct = pct; renderSmartStatus(); }
+    },
+  });
+  return async (text) => (await extract("query: " + text, { pooling: "mean", normalize: true })).data;
+}
+
+async function requestEmbed(text) {
+  const my = ++embedSeq;
+  if (!(await ensureSmart())) { return; }
+  setSmart("thinking");
+  try {
+    const v = await embedder(text);
+    if (my !== embedSeq) return;          // a newer query arrived meanwhile
+    qVec = v; qVecFor = text;
+    setSmart("ready");
+    run(false);
+  } catch (e) {
+    console.error("smart search:", e);
+    if (my === embedSeq) setSmart("fail");
+  }
+}
+
+function similarity(vi) {
+  const d = DATA.embed.dim, off = vi * d;
+  let s = 0;
+  for (let i = 0; i < d; i++) s += qVec[i] * vectors[off + i];
+  return s / 127;
 }
 
 // ---------- sharing
