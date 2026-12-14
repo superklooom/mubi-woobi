@@ -217,6 +217,18 @@ function setLang(l) {
 }
 
 // ---------- boot
+// a browser may keep an old copy of the page for a few minutes: if a newer version is live, load it (once)
+(async () => {
+  const mine = document.querySelector('meta[name="build"]')?.content;
+  if (!mine || mine === "dev") return;
+  try {
+    const live = (await (await fetch(`version.txt?t=${Date.now()}`, { cache: "no-store" })).text()).trim();
+    if (live && live !== mine && sessionStorage.getItem("mge.reloadedFor") !== live) {
+      sessionStorage.setItem("mge.reloadedFor", live);
+      location.reload();
+    }
+  } catch {}
+})();
 applyStatic();
 $("#meta").textContent = t("loading");
 $("#langToggle").addEventListener("click", () => setLang(UI === "he" ? "en" : "he"));

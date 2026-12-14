@@ -73,7 +73,9 @@ jobs:
         run: test -f docs/data/catalog.json || python collector/collect.py --export-only
 
       - name: Cache-busting version on CSS/JS
-        run: sed -i "s#href=\"style.css\"#href=\"style.css?v=${GITHUB_SHA::7}\"#; s#src=\"app.js\"#src=\"app.js?v=${GITHUB_SHA::7}\"#" docs/*.html
+        run: |
+          sed -i "s#href=\"style.css\"#href=\"style.css?v=${GITHUB_SHA::7}\"#; s#src=\"app.js\"#src=\"app.js?v=${GITHUB_SHA::7}\"#; s#<meta name=\"build\" content=\"dev\">#<meta name=\"build\" content=\"${GITHUB_SHA::7}\">#" docs/*.html
+          echo "${GITHUB_SHA::7}" > docs/version.txt
 
       - uses: actions/upload-pages-artifact@v3
         with:
