@@ -412,3 +412,59 @@ html[data-theme=hockney] .review { background: #fff4ef; }
 
 /* header title: Berlin Sans FB Demi where installed (Windows + Office), otherwise the rounded Fredoka */
 .brand h1.brand-title { font-family: "Berlin Sans FB Demi", "Berlin Sans FB", "Fredoka", "Varela Round", "Nunito", system-ui, sans-serif; }
+
+/* ===================== Hockney theme — "The Los Angeles Colour Palette" =====================
+   Boulevard Sunset #cb4a32 · Fame Gold #d99b38 · Venice Sand #e3ccaa · Hills White #ebe9f4 · Silver Screen #b3c2c9 · Hockney Blue #82bde7
+   (plus a dark ink for text, which the palette doesn't have) */
+html[data-theme=hockney] {
+  --la-sunset: #cb4a32; --la-gold: #d99b38; --la-sand: #e3ccaa; --la-white: #ebe9f4; --la-silver: #b3c2c9; --la-blue: #82bde7;
+  --ink: #1f2f3a;
+  --sky: var(--la-blue); --sky-2: var(--la-blue); --pool: var(--la-silver); --pool-deep: var(--la-sunset); --pool-light: var(--la-sand);
+  --pink: var(--la-sand); --pink-pale: var(--la-white); --orange: var(--la-sunset); --palm: var(--la-gold);
+  --bg: var(--la-white); --surface: #ffffff; --surface-2: var(--la-sand); --line: var(--la-silver);
+  --text: var(--ink); --muted: #5d6b74; --accent: var(--la-sunset); --accent-ink: #ffffff;
+  --new: #a8681c; --gone: var(--la-sunset); --rating: var(--la-sunset);
+  --title: var(--la-gold);
+}
+/* header: Hockney Blue, dark ink for small text, gold title with an ink outline so it reads on the blue */
+html[data-theme=hockney] .top { background: var(--la-blue); box-shadow: 0 6px 0 var(--la-silver), 0 10px 0 var(--la-sand); color: var(--ink); }
+html[data-theme=hockney] .brand h1.brand-title a { color: var(--la-gold);
+  text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 4px 0 var(--ink); }
+html[data-theme=hockney] .brand-sub, html[data-theme=hockney] .top .muted { color: var(--ink); }
+html[data-theme=hockney] .langbtn, html[data-theme=hockney] .smartbtn, html[data-theme=hockney] #toggleFilters,
+html[data-theme=hockney] .chip, html[data-theme=hockney] .chip.soon {
+  color: var(--ink); border-color: rgba(31,47,58,.45); background: rgba(255,255,255,.35); }
+html[data-theme=hockney] .langbtn:hover, html[data-theme=hockney] .smartbtn:hover, html[data-theme=hockney] .chip:hover {
+  color: var(--ink); background: rgba(255,255,255,.6); border-color: var(--ink); }
+html[data-theme=hockney] .chip.on, html[data-theme=hockney] .smartbtn.on { background: var(--la-sunset); border-color: var(--la-sunset); color: #fff; }
+html[data-theme=hockney] .smartstatus { color: var(--ink); }
+html[data-theme=hockney] .smartstatus.err { color: var(--la-sunset); }
+html[data-theme=hockney] #q { border-color: #fff; }
+
+/* page */
+html[data-theme=hockney] .filters h2, html[data-theme=hockney] .section-title { color: var(--la-sunset); }
+html[data-theme=hockney] .filters { border-color: var(--la-silver); }
+html[data-theme=hockney] .btn { background: var(--la-sand); border-color: var(--la-sand); color: var(--ink); }
+html[data-theme=hockney] .btn.ghost { background: transparent; border-color: var(--la-silver); }
+html[data-theme=hockney] .btn.on, html[data-theme=hockney] .btn.apply, html[data-theme=hockney] .actions a.primary {
+  background: var(--la-sunset); border-color: var(--la-sunset); color: #fff; }
+html[data-theme=hockney] .poster { background: var(--la-sand); }
+html[data-theme=hockney] .poster .ph { background: linear-gradient(160deg, var(--la-sand) 0%, var(--la-sand) 48%, var(--la-sunset) 48.5%, #a93a26 100%); }
+html[data-theme=hockney] .badge.new { background: var(--la-gold); color: var(--ink); }
+html[data-theme=hockney] .badge.soon, html[data-theme=hockney] .soon-banner { background: var(--la-sunset); color: #fff; }
+html[data-theme=hockney] .badge.gone { background: var(--la-sunset); color: #fff; }
+html[data-theme=hockney] .cs-already, html[data-theme=hockney] .rel-mine { color: #a8681c; }
+html[data-theme=hockney] .arrived-line { color: #a8681c; border-color: var(--la-gold); }
+html[data-theme=hockney] .tag { background: var(--la-white); border-color: var(--la-silver); }
+html[data-theme=hockney] .tag.mine { border-color: var(--la-sunset); color: var(--la-sunset); }
+html[data-theme=hockney] .tag.new { border-color: var(--la-gold); color: #a8681c; }
+html[data-theme=hockney] .review { background: #fff; border-color: var(--la-gold); }
+html[data-theme=hockney] dialog::backdrop { background: rgba(31,47,58,.5); }
+html[data-theme=hockney] .close { background: var(--la-sand); color: var(--ink); }
+html[data-theme=hockney] .cs-when strong { color: var(--la-sunset); }
+
+/* footer: the palette as bands */
+html[data-theme=hockney] .foot { background: linear-gradient(90deg, var(--la-sunset) 0 16.66%, var(--la-gold) 0 33.33%, var(--la-sand) 0 50%,
+  var(--la-white) 0 66.66%, var(--la-silver) 0 83.33%, var(--la-blue) 0 100%) top / 100% 8px no-repeat, var(--la-blue);
+  color: var(--ink); border-top: 0; padding-top: 26px; }
+html[data-theme=hockney] .foot a { color: var(--ink); }
