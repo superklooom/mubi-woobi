@@ -1,0 +1,438 @@
+{
+ "fetched": "2026-12-14",
+ "source": "https://mubimap.com/new-on-mubi/",
+ "films": [
+  {
+   "title": "Risa and the Wind Phone",
+   "year": 2025,
+   "director": "Juan Cabral",
+   "date": "2026-12-13",
+   "url": "https://mubimap.com/film/risa-and-the-wind-phone/",
+   "tmdb_id": 1426451
+  },
+  {
+   "title": "Whores' Glory",
+   "year": 2011,
+   "director": "Michael Glawogger",
+   "date": "2026-12-11",
+   "url": "https://mubimap.com/film/whores-glory/",
+   "tmdb_id": 85533
+  },
+  {
+   "title": "Revanche",
+   "year": 2008,
+   "director": "Götz Spielmann",
+   "date": "2026-12-11",
+   "url": "https://mubimap.com/film/revanche/",
+   "tmdb_id": 15451
+  },
+  {
+   "title": "Lost and Beautiful",
+   "year": 2015,
+   "director": "Pietro Marcello",
+   "date": "2026-12-11",
+   "url": "https://mubimap.com/film/lost-and-beautiful/",
+   "tmdb_id": 350904
+  },
+  {
+   "title": "A Mysterious World",
+   "year": 2011,
+   "director": "Rodrigo Moreno",
+   "date": "2026-12-11",
+   "url": "https://mubimap.com/film/a-mysterious-world/",
+   "tmdb_id": 155382
+  },
+  {
+   "title": "The Girl with the Needle",
+   "year": 2024,
+   "director": "Magnus von Horn",
+   "date": "2026-12-10",
+   "url": "https://mubimap.com/film/the-girl-with-the-needle/",
+   "tmdb_id": 1232827
+  },
+  {
+   "title": "Memento",
+   "year": 2000,
+   "director": "Christopher Nolan",
+   "date": "2026-12-10",
+   "url": "https://mubimap.com/film/memento/",
+   "tmdb_id": 77
+  },
+  {
+   "title": "Child of the Rouge",
+   "year": 2026,
+   "director": "Taz F. Stark",
+   "date": "2026-12-07",
+   "url": "https://mubimap.com/film/child-of-the-rouge/",
+   "tmdb_id": 1702009
+  },
+  {
+   "title": "The Revolution Against Death",
+   "year": 2026,
+   "director": "Joshua Oppenheimer",
+   "date": "2026-12-06",
+   "url": "https://mubimap.com/film/the-revolution-against-death/",
+   "tmdb_id": 1645880
+  },
+  {
+   "title": "The Last Bet",
+   "year": 2024,
+   "director": "Meike Wüstenberg",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/the-last-bet/",
+   "tmdb_id": 1394423
+  },
+  {
+   "title": "Sunset Song",
+   "year": 2015,
+   "director": "Terence Davies",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/sunset-song/",
+   "tmdb_id": 277713
+  },
+  {
+   "title": "Sherman's March",
+   "year": 1985,
+   "director": "Ross McElwee",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/sherman-s-march/",
+   "tmdb_id": 41480
+  },
+  {
+   "title": "Remake",
+   "year": 2025,
+   "director": "Ross McElwee",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/remake/",
+   "tmdb_id": 1329909
+  },
+  {
+   "title": "Morning Circle",
+   "year": 2025,
+   "director": "Basma Alsharif",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/morning-circle/",
+   "tmdb_id": null
+  },
+  {
+   "title": "Dressed in Blue",
+   "year": 1983,
+   "director": "Antonio Giménez Rico",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/dressed-in-blue/",
+   "tmdb_id": 259235
+  },
+  {
+   "title": "Benediction",
+   "year": 2021,
+   "director": "Terence Davies",
+   "date": "2026-12-04",
+   "url": "https://mubimap.com/film/benediction/",
+   "tmdb_id": 399178
+  },
+  {
+   "title": "The Box",
+   "year": 2021,
+   "director": "Lorenzo Vigas",
+   "date": "2026-12-03",
+   "url": "https://mubimap.com/film/the-box/",
+   "tmdb_id": 617246
+  },
+  {
+   "title": "Parasite",
+   "year": 2019,
+   "director": "Bong Joon Ho",
+   "date": "2026-12-03",
+   "url": "https://mubimap.com/film/parasite/",
+   "tmdb_id": 496243
+  },
+  {
+   "title": "Mother",
+   "year": 2009,
+   "director": "Bong Joon Ho",
+   "date": "2026-12-03",
+   "url": "https://mubimap.com/film/mother/",
+   "tmdb_id": 30018
+  },
+  {
+   "title": "Memories of Murder",
+   "year": 2003,
+   "director": "Bong Joon Ho",
+   "date": "2026-12-03",
+   "url": "https://mubimap.com/film/memories-of-murder/",
+   "tmdb_id": 11423
+  },
+  {
+   "title": "Barking Dogs Never Bite",
+   "year": 2000,
+   "director": "Bong Joon Ho",
+   "date": "2026-12-03",
+   "url": "https://mubimap.com/film/barking-dogs-never-bite/",
+   "tmdb_id": 21531
+  },
+  {
+   "title": "Two/One",
+   "year": 2019,
+   "director": "Juan Cabral",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/two-one/",
+   "tmdb_id": null
+  },
+  {
+   "title": "Thirst Street",
+   "year": 2017,
+   "director": "Nathan Silver",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/thirst-street/",
+   "tmdb_id": 426259
+  },
+  {
+   "title": "The World Is Yours",
+   "year": 2018,
+   "director": "Romain Gavras",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/the-world-is-yours/",
+   "tmdb_id": 504603
+  },
+  {
+   "title": "The Substance",
+   "year": 2024,
+   "director": "Coralie Fargeat",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/the-substance/",
+   "tmdb_id": 933260
+  },
+  {
+   "title": "The Cassandra Cat",
+   "year": 1963,
+   "director": "Vojtěch Jasný",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/the-cassandra-cat/",
+   "tmdb_id": 47852
+  },
+  {
+   "title": "Poetry",
+   "year": 2010,
+   "director": "Lee Chang-dong",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/poetry/",
+   "tmdb_id": 47909
+  },
+  {
+   "title": "Peppermint Candy",
+   "year": 1999,
+   "director": "Lee Chang-dong",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/peppermint-candy/",
+   "tmdb_id": 41245
+  },
+  {
+   "title": "Oasis",
+   "year": 2002,
+   "director": "Lee Chang-dong",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/oasis/",
+   "tmdb_id": 26955
+  },
+  {
+   "title": "Knit’s Island",
+   "year": 2023,
+   "director": "Ekiem Barbier, Guilhem Causse",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/knit-s-island/",
+   "tmdb_id": 1108371
+  },
+  {
+   "title": "Green Fish",
+   "year": 1997,
+   "director": "Lee Chang-dong",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/green-fish/",
+   "tmdb_id": 95482
+  },
+  {
+   "title": "Fear X",
+   "year": 2003,
+   "director": "Nicolas Winding Refn",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/fear-x/",
+   "tmdb_id": 37696
+  },
+  {
+   "title": "Another Round",
+   "year": 2020,
+   "director": "Thomas Vinterberg",
+   "date": "2026-12-01",
+   "url": "https://mubimap.com/film/another-round/",
+   "tmdb_id": 580175
+  },
+  {
+   "title": "The Apple",
+   "year": 1998,
+   "director": "Samira Makhmalbaf",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/the-apple/",
+   "tmdb_id": 43978
+  },
+  {
+   "title": "Suzhou River",
+   "year": 2000,
+   "director": "Lou Ye",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/suzhou-river/",
+   "tmdb_id": 11599
+  },
+  {
+   "title": "Oh, Sun",
+   "year": 1970,
+   "director": "Med Hondo",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/oh-sun/",
+   "tmdb_id": null
+  },
+  {
+   "title": "Infinite Football",
+   "year": 2018,
+   "director": "Corneliu Porumboiu",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/infinite-football/",
+   "tmdb_id": 499558
+  },
+  {
+   "title": "Chess of the Wind",
+   "year": 1976,
+   "director": "Mohammad Reza Aslani",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/chess-of-the-wind/",
+   "tmdb_id": 194088
+  },
+  {
+   "title": "A Trip to the Moon",
+   "year": 1902,
+   "director": "Georges Méliès",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/a-trip-to-the-moon/",
+   "tmdb_id": 775
+  },
+  {
+   "title": "A River Called Titas",
+   "year": 1973,
+   "director": "Ritwik Ghatak",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/a-river-called-titas/",
+   "tmdb_id": 93164
+  },
+  {
+   "title": "13 Tzameti",
+   "year": 2005,
+   "director": "Géla Babluani",
+   "date": "2026-11-30",
+   "url": "https://mubimap.com/film/13-tzameti/",
+   "tmdb_id": 6077
+  },
+  {
+   "title": "Taxi moto",
+   "year": 2026,
+   "director": "Gaël Kamilindi",
+   "date": "2026-11-27",
+   "url": "https://mubimap.com/film/taxi-moto/",
+   "tmdb_id": 1614698
+  },
+  {
+   "title": "Her Private Hell",
+   "year": 2026,
+   "director": "Nicolas Winding Refn",
+   "date": "2026-11-27",
+   "url": "https://mubimap.com/film/her-private-hell/",
+   "tmdb_id": 1469342
+  },
+  {
+   "title": "Barrio triste",
+   "year": 2025,
+   "director": "Stillz",
+   "date": "2026-11-27",
+   "url": "https://mubimap.com/film/barrio-triste/",
+   "tmdb_id": 1310573
+  },
+  {
+   "title": "You Were Never Really Here",
+   "year": 2017,
+   "director": "Lynne Ramsay",
+   "date": "2026-11-26",
+   "url": "https://mubimap.com/film/you-were-never-really-here/",
+   "tmdb_id": 398181
+  },
+  {
+   "title": "The Hitcher",
+   "year": 1986,
+   "director": "Robert Harmon",
+   "date": "2026-11-20",
+   "url": "https://mubimap.com/film/the-hitcher/",
+   "tmdb_id": 9542
+  },
+  {
+   "title": "The Guest",
+   "year": 2014,
+   "director": "Adam Wingard",
+   "date": "2026-11-20",
+   "url": "https://mubimap.com/film/the-guest/",
+   "tmdb_id": 241848
+  },
+  {
+   "title": "The Good, the Bad, the Weird",
+   "year": 2008,
+   "director": "Kim Jee-woon",
+   "date": "2026-11-20",
+   "url": "https://mubimap.com/film/the-good-the-bad-the-weird/",
+   "tmdb_id": 15067
+  },
+  {
+   "title": "The Boondock Saints",
+   "year": 1999,
+   "director": "Troy Duffy",
+   "date": "2026-11-20",
+   "url": "https://mubimap.com/film/the-boondock-saints/",
+   "tmdb_id": 8374
+  },
+  {
+   "title": "Riders of Justice",
+   "year": 2020,
+   "director": "Anders Thomas Jensen",
+   "date": "2026-11-20",
+   "url": "https://mubimap.com/film/riders-of-justice/",
+   "tmdb_id": 663870
+  },
+  {
+   "title": "Point Break",
+   "year": 1991,
+   "director": "Kathryn Bigelow",
+   "date": "2026-11-20",
+   "url": "https://mubimap.com/film/point-break/",
+   "tmdb_id": 1089
+  },
+  {
+   "title": "Paterson",
+   "year": 2016,
+   "director": "Jim Jarmusch",
+   "date": "2026-11-19",
+   "url": "https://mubimap.com/film/paterson/",
+   "tmdb_id": 370755
+  },
+  {
+   "title": "It’s Only the End of the World",
+   "year": 2016,
+   "director": "Xavier Dolan",
+   "date": "2026-11-19",
+   "url": "https://mubimap.com/film/it-s-only-the-end-of-the-world/",
+   "tmdb_id": 338189
+  },
+  {
+   "title": "Animals",
+   "year": 2019,
+   "director": "Sophie Hyde",
+   "date": "2026-11-19",
+   "url": "https://mubimap.com/film/animals/",
+   "tmdb_id": 513340
+  }
+ ]
+}
