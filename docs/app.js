@@ -337,6 +337,23 @@ function bind() {
 
   $("#detail").addEventListener("click", (e) => { if (e.target.matches("[data-close]") || e.target === $("#detail")) $("#detail").close(); });
   $("#lbImport").addEventListener("change", importLetterboxd);
+  $$(".navbtn").forEach((b) => b.addEventListener("click", () => navStep(sideStep(b.dataset.side))));
+  document.addEventListener("keydown", (e) => {
+    if (!$("#detail").open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, iframe")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); navStep(sideStep("right")); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); navStep(sideStep("left")); }
+  });
+  let touch = null;
+  $("#detail").addEventListener("touchstart", (e) => { const p = e.touches[0]; touch = { x: p.clientX, y: p.clientY }; }, { passive: true });
+  $("#detail").addEventListener("touchend", (e) => {
+    if (!touch) return;
+    const p = e.changedTouches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    // finger moves left = the page moves left = the film on the right comes in
+    navStep(sideStep(dx < 0 ? "right" : "left"));
+  }, { passive: true });
   $("#detail").addEventListener("close", () => { const fr = $("#detailBody .trailer-frame"); if (fr) fr.remove(); });
   new IntersectionObserver((en) => { if (en[0].isIntersecting) renderMore(); }, { rootMargin: "800px" }).observe($("#sentinel"));
   window.addEventListener("hashchange", () => {
@@ -488,12 +505,34 @@ function renderMore() {
 }
 
 // ---------- detail
-async function openDetail(id) {
+// moving between films inside the window: arrows / keyboard on desktop, swipe on phones.
+// The order is the list on screen (search + filters + sort, or the Coming Soon list).
+let navIndex = -1;
+const isRtl = () => document.documentElement.dir === "rtl";
+function navStep(dir) {
+  const n = navIndex + dir;
+  if (navIndex < 0 || n < 0 || n >= results.length) return;
+  navIndex = n;
+  openDetail(results[n].id, { keepNav: true });
+  $("#detail").scrollTop = 0;
+}
+// a step "to the right" goes forward in English and back in Hebrew
+const sideStep = (side) => (side === "right" ? 1 : -1) * (isRtl() ? -1 : 1);
+function updateNavButtons() {
+  for (const b of $$(".navbtn")) {
+    const n = navIndex + sideStep(b.dataset.side);
+    b.disabled = navIndex < 0 || n < 0 || n >= results.length;
+  }
+}
+
+async function openDetail(id, opts = {}) {
   const f = FILMS.find((x) => x.id === id);
   if (!f) return;
+  if (!opts.keepNav) navIndex = results.findIndex((x) => x.id === id);
   openFilm = f;
   renderDetail(f);
   if (!$("#detail").open) $("#detail").showModal();
+  updateNavButtons();
   if (!overviews) {
     try { overviews = await (await fetch("data/overviews.json", { cache: "no-cache" })).json(); } catch { overviews = {}; }
     if ($("#detail").open) renderDetail(openFilm);
@@ -563,7 +602,7 @@ function renderDetail(f) {
     b.closest(".rv-spoiler").remove();
   }));
   $$("#detailBody [data-rel]").forEach((b) => b.addEventListener("click", () => {
-    openDetail(+b.dataset.rel);
+    openDetail(+b.dataset.rel, { keepNav: true });
     $("#detail").scrollTop = 0;
   }));
   const tr = $("#detailBody .trailer");
