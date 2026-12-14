@@ -129,3 +129,10 @@ dialog::backdrop { background: rgba(0,0,0,.7); }
   .d .poster { width: 160px; }
   .d h2 { font-size: 24px; }
 }
+
+/* search boxes and dropdowns: white, so they're easy to spot on the dark background */
+#q, .filters input[type=text], .filters input[type=number], .filters select, .sort select {
+  background: #fff; color: #141416; border: 1px solid #fff; color-scheme: light; }
+#q::placeholder, .filters input::placeholder { color: #8b8b93; opacity: 1; }
+#q:focus, .filters input[type=text]:focus, .filters input[type=number]:focus, .filters select:focus, .sort select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,180,76,.45); }
