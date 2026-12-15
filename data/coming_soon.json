@@ -1,23 +1,7 @@
 {
- "fetched": "2026-12-14",
+ "fetched": "2026-12-15",
  "source": "https://mubimap.com/coming-soon-to-mubi/",
  "films": [
-  {
-   "title": "The Lighthouse",
-   "year": 2019,
-   "director": "Robert Eggers",
-   "date": "2026-12-15",
-   "url": "https://mubimap.com/film/the-lighthouse/",
-   "tmdb_id": 503919
-  },
-  {
-   "title": "The Witch",
-   "year": 2015,
-   "director": "Robert Eggers",
-   "date": "2026-12-15",
-   "url": "https://mubimap.com/film/the-witch/",
-   "tmdb_id": 310131
-  },
   {
    "title": "Two Seasons, Two Strangers",
    "year": 2025,
