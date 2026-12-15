@@ -2,9 +2,9 @@ name: Daily e-mail recap
 
 on:
   schedule:
-    # 10:00 Copenhagen = 08:00 UTC in summer, 09:00 UTC in winter. The script sends once a day, from 10:00.
-    - cron: "0 8 * * *"
-    - cron: "0 9 * * *"
+    # Wakes every hour (at :43); the script sends at most once a day, on the first wake-up from 10:00 Copenhagen time,
+    # and only after that day's catalogue update has run.
+    - cron: "43 * * * *"
   workflow_dispatch:
     inputs:
       force:

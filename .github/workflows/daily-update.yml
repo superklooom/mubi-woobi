@@ -2,11 +2,9 @@ name: Daily MUBI update
 
 on:
   schedule:
-    # GitHub cron runs in UTC. These two times cover 06:00 Copenhagen in both
-    # summer (04:00 UTC) and winter (05:00 UTC). The script itself runs only once
-    # per day, from 06:00 Copenhagen time; the second trigger is a backup.
-    - cron: "0 4 * * *"
-    - cron: "0 5 * * *"
+    # GitHub often delays or drops scheduled runs, especially on the hour. So the workflow wakes every hour
+    # (at :17) and the script collects only once a day, on the first wake-up from 06:00 Copenhagen time.
+    - cron: "17 * * * *"
   workflow_dispatch:        # "Run workflow" button, for a manual update
   push:
     branches: [main]

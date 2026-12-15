@@ -337,6 +337,10 @@ def main():
     if args.scheduled and not args.force and (now.hour < SEND_HOUR or est.get("last_sent") == today):
         print(f"Skipping: {now:%H:%M} Copenhagen, last sent {est.get('last_sent')}")
         return
+    collected = json.loads((DATA / "state.json").read_text(encoding="utf-8")).get("last_run_date")
+    if args.scheduled and not args.force and collected != today:
+        print(f"Waiting: today's catalogue update hasn't run yet (last update {collected})")
+        return
 
     subject, html_body, text, coming_now, has_news = build(today, site, args.simulate_new)
     if args.preview:
