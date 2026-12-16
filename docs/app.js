@@ -41,7 +41,8 @@ const T = {
     yearFrom: "משנת", yearTo: "עד שנת", rtMin: "אורך מינ׳ (דק׳)", rtMax: "אורך מקס׳", imdbMin: "IMDb מינימום", tmdbMin: "TMDB מינימום",
     ours: "שלנו", onlyUnwatched: "רק סרטים שלא נצפו", onlyWatchlist: "רק מרשימת הצפייה",
     lbImport: "ייבוא היסטוריית צפייה מ־Letterboxd (watched.csv)", reset: "ניקוי כל המסננים", sort: "מיון",
-    sortAdded: "נוספו לאחרונה", sortImdb: "דירוג IMDb", sortTmdb: "דירוג TMDB", sortRt: "Rotten Tomatoes", rtMinPct: "Rotten Tomatoes מינימום (%)", sortYearDesc: "שנה (חדש לישן)",
+    sortAdded: "נוספו לאחרונה", sortImdb: "דירוג IMDb", sortTmdb: "דירוג TMDB", sortRt: "Rotten Tomatoes", rtMinPct: "Rotten Tomatoes מינימום (%)",
+    sortLenAsc: "אורך (קצר לארוך)", sortLenDesc: "אורך (ארוך לקצר)", sortYearDesc: "שנה (חדש לישן)",
     sortYearAsc: "שנה (ישן לחדש)", sortCountries: "מספר מדינות זמינות", sortTitle: "שם",
     empty: "לא נמצאו סרטים שמתאימים לחיפוש.", close: "סגירה",
     films: (n) => `${n} סרטים`, showN: (n) => `הצגת ${n} סרטים`,
@@ -92,7 +93,8 @@ const T = {
     yearFrom: "From year", yearTo: "To year", rtMin: "Min length (min)", rtMax: "Max length", imdbMin: "Min IMDb", tmdbMin: "Min TMDB",
     ours: "Ours", onlyUnwatched: "Only films we haven't watched", onlyWatchlist: "Only our watchlist",
     lbImport: "Import watch history from Letterboxd (watched.csv)", reset: "Clear all filters", sort: "Sort",
-    sortAdded: "Recently added", sortImdb: "IMDb rating", sortTmdb: "TMDB rating", sortRt: "Rotten Tomatoes", rtMinPct: "Min Rotten Tomatoes (%)", sortYearDesc: "Year (newest first)",
+    sortAdded: "Recently added", sortImdb: "IMDb rating", sortTmdb: "TMDB rating", sortRt: "Rotten Tomatoes", rtMinPct: "Min Rotten Tomatoes (%)",
+    sortLenAsc: "Length (shortest first)", sortLenDesc: "Length (longest first)", sortYearDesc: "Year (newest first)",
     sortYearAsc: "Year (oldest first)", sortCountries: "Number of countries", sortTitle: "Title",
     empty: "No films match your search.", close: "Close",
     films: (n) => `${n} films`, showN: (n) => `Show ${n} films`,
@@ -433,6 +435,7 @@ function run(writeHash = true) {
     added: (f) => (S.removed ? lastRemoval(f, cc) : newestAdd(f, cc)) || "0",
     imdb: (f) => f.ir ?? -1, tmdb: (f) => f.tr ?? -1, rt: (f) => f.tm ?? -1, yearDesc: (f) => f.y ?? -1, yearAsc: (f) => -(f.y ?? 9999),
     countries: (f) => f._n,
+    lenAsc: (f) => -(f.rt || 99999), lenDesc: (f) => f.rt || -1,
   };
   if (S.coming) results.sort((a, b) => (a.cs < b.cs ? -1 : a.cs > b.cs ? 1 : titleOf(a).localeCompare(titleOf(b), UI)));
   else if (S.sort === "title") results.sort((a, b) => titleOf(a).localeCompare(titleOf(b), UI));
