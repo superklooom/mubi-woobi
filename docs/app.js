@@ -55,7 +55,7 @@ const T = {
     leftTitle: "ירד לאחרונה מהקטלוג", newTag: " · חדש", addedOn: (d) => `נוסף ב־${d}`, leftOn: (d) => `ירד ב־${d}`,
     saidTitle: (n) => `מה ${n} אמר`, onLb: "לביקורת בלטרבוקס", spoilerWarn: "הביקורת עלולה לחשוף פרטים מהעלילה", showSpoiler: "להציג בכל זאת",
     ratedOnly: "דירג בלי לכתוב ביקורת", watchedOnly: "צפה בסרט, בלי ביקורת כתובה", onLbTitle: (n) => `${n} בלטרבוקס`, liked: "אהב", rewatch: "צפייה חוזרת",
-    moreBy: (n) => `עוד של ${n} במובי`, moreWith: "עוד עם השחקנים במובי", inMine: (c) => `זמין ב${c}`,
+    moreBy: (n) => `עוד של ${n} במובי`, notIn: (c) => `לא זמין ב${c}`, moreCountries: (n) => `+ עוד ${n} מדינות`, moreWith: "עוד עם השחקנים במובי", inMine: (c) => `זמין ב${c}`,
     searchMubi: "לחיפוש במובי", arrivedOn: (d) => `עלה למובי ב־${d}`, trailer: "טריילר", playTrailer: "הפעלת הטריילר", markWatched: "סימון כנצפה", watchedOn: "✓ נצפה", addWl: "הוספה לרשימת הצפייה",
     inWl: "✓ ברשימת הצפייה", shareWa: "שיתוף בווטסאפ", copyLink: "העתקת קישור", copied: "✓ הקישור הועתק",
     shareAvail: (n) => `זמין במובי ב־${n} מדינות`, lbBad: "הקובץ לא נראה כמו ייצוא של Letterboxd.",
@@ -108,7 +108,7 @@ const T = {
     addedOn: (d) => `Added ${d}`, leftOn: (d) => `Left ${d}`,
     saidTitle: (n) => `What ${n} said`, onLb: "Read on Letterboxd", spoilerWarn: "This review may contain spoilers", showSpoiler: "Show anyway",
     ratedOnly: "Rated without a review", watchedOnly: "Watched it, no written review", onLbTitle: (n) => `${n} on Letterboxd`, liked: "Liked", rewatch: "Rewatch",
-    moreBy: (n) => `More by ${n} on MUBI`, moreWith: "More with the cast on MUBI", inMine: (c) => `In ${c}`,
+    moreBy: (n) => `More by ${n} on MUBI`, notIn: (c) => `Not in ${c}`, moreCountries: (n) => `+ ${n} more`, moreWith: "More with the cast on MUBI", inMine: (c) => `In ${c}`,
     searchMubi: "Search on MUBI", arrivedOn: (d) => `Arrived on MUBI on ${d}`, trailer: "Trailer", playTrailer: "Play the trailer", markWatched: "Mark as watched", watchedOn: "✓ Watched", addWl: "Add to watchlist",
     inWl: "✓ On watchlist", shareWa: "Share on WhatsApp", copyLink: "Copy link", copied: "✓ Link copied",
     shareAvail: (n) => `On MUBI in ${n} ${n === 1 ? "country" : "countries"}`, lbBad: "This doesn't look like a Letterboxd export.",
@@ -548,10 +548,18 @@ function renderDetail(f) {
   const recent = daysAgo(30);
   const coll = (a, b) => country(a).localeCompare(country(b), UI);
   const av = Object.entries(f.av).sort((a, b) => (a[0] === mine ? -1 : b[0] === mine ? 1 : coll(a[0], b[0])));
-  const avTags = av.map(([c, d]) => {
+  // Denmark and Israel always first (available or not), then up to 6 main countries; the rest behind "more"
+  const tag = (c, d) => {
     const isNew = d > ((DATA.region_baseline || {})[c] || "") && d >= recent;
     return `<span class="tag ${c === mine ? "mine" : ""} ${isNew ? "new" : ""}" title="${isNew ? esc(t("addedOn", fmtDate(d))) : ""}">${esc(country(c))}${isNew ? t("newTag") : ""}</span>`;
-  }).join("");
+  };
+  const rank = (c) => { const i = MAIN_COUNTRIES.indexOf(c); return i < 0 ? 999 : i; };
+  const watch = WATCH_COUNTRIES.map((c) => (f.av[c] ? tag(c, f.av[c]) : `<span class="tag off">${esc(t("notIn", country(c)))}</span>`));
+  const rest = av.filter(([c]) => !WATCH_COUNTRIES.includes(c)).sort((a, b) => rank(a[0]) - rank(b[0]) || coll(a[0], b[0]));
+  const first = rest.slice(0, 8 - WATCH_COUNTRIES.length), hidden = rest.slice(8 - WATCH_COUNTRIES.length);
+  const avTags = watch.join("") + first.map(([c, d]) => tag(c, d)).join("") +
+    (hidden.length ? `<span class="tags-more" hidden>${hidden.map(([c, d]) => tag(c, d)).join("")}</span>
+      <button class="tag more" type="button" data-more>${esc(t("moreCountries", hidden.length))}</button>` : "");
   const rmTags = Object.entries(f.rm).map(([c, d]) => `<span class="tag gone" title="${esc(t("leftOn", fmtDate(d)))}">${esc(country(c))}</span>`).join("");
   const title = titleOf(f);
   const others = UI === "he" ? [f.ht ? f.t : null, f.ot !== f.t ? f.ot : null] : [f.ot !== f.t ? f.ot : null];
@@ -600,6 +608,8 @@ function renderDetail(f) {
       </div>
     </div>
     <div class="d-related">${relatedHtml(f)}</div></div>`;
+  const more = $("#detailBody [data-more]");
+  if (more) more.addEventListener("click", () => { $("#detailBody .tags-more").hidden = false; more.remove(); });
   $$("#detailBody [data-spoiler]").forEach((b) => b.addEventListener("click", () => {
     $(`#detailBody [data-spoiler-text="${b.dataset.spoiler}"]`).hidden = false;
     b.closest(".rv-spoiler").remove();
@@ -724,6 +734,10 @@ function shareText(f) {
 function openFromHash(id = +new URLSearchParams(location.hash.slice(1)).get("film")) {
   if (id && FILMS.some((f) => f.id === id)) openDetail(id);
 }
+
+// countries always shown first in a film's availability, then the main ones in this order
+const WATCH_COUNTRIES = ["DK", "IL"];
+const MAIN_COUNTRIES = ["GB", "US", "DE", "TR", "CA", "JP", "FR", "ES", "IT", "AU", "NL", "SE", "BR", "MX", "IN", "IE", "BE", "AT", "CH", "NO"];
 
 // ---------- reviews by chosen Letterboxd members
 // personal headings for particular members (by Letterboxd username)

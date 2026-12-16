@@ -480,3 +480,10 @@ html[data-theme=hockney] .foot a { color: var(--ink); }
 #detailBody .d { animation: dfade .18s ease; }
 @keyframes dfade { from { opacity: .35; } to { opacity: 1; } }
 @media (max-width: 860px) { .navbtn { display: none; } }
+
+/* film window: availability shows Denmark, Israel + 6 main countries, the rest behind "more" */
+.tags-more { display: contents; }
+.tags-more[hidden] { display: none; }
+.tag.off { color: var(--muted); border-style: dashed; background: transparent; }
+.tag.more { cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--accent); border-color: var(--accent); background: transparent; }
+.tag.more:hover { background: var(--accent); color: var(--accent-ink); }
