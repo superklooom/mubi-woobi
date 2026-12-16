@@ -29,6 +29,10 @@ TZ = ZoneInfo("Europe/Copenhagen")
 SEND_HOUR = 10
 MY_COUNTRY = os.environ.get("MY_COUNTRY", "DK")
 MAX_NEW = 40
+WATCH_COUNTRIES = ["DK", "IL"]           # shown at the top of every film: available here or not
+MAJOR = ["US", "GB", "DE", "FR", "IT", "ES", "CA", "AU", "NL", "SE", "JP", "BR", "MX", "IN", "TR", "IE", "BE", "AT",
+         "CH", "NO", "FI", "PL", "PT", "NZ", "AR", "KR", "SG", "ZA", "GR", "CZ"]   # order for the "available in" list
+SHOW_COUNTRIES = 6
 IMG = "https://image.tmdb.org/t/p/"
 
 try:  # country / language names
@@ -188,16 +192,28 @@ def film_card(f, countries_today, current, site_url):
     syn = (f.get("overview") or "").strip()
     if len(syn) > 330:
         syn = syn[:330].rsplit(" ", 1)[0] + "…"
-    today_c = sorted(countries_today, key=lambda c: (c != MY_COUNTRY, country(c)))
-    today_txt = ", ".join(f"<b>{e(country(c))}</b>" if c == MY_COUNTRY else e(country(c)) for c in today_c)
-    n_now = len(current.get(f["id"], ()))
-    mine = MY_COUNTRY in countries_today
-    flag = (f'<span style="background:{ACCENT};color:{INK};border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700">'
-            f'New in {e(country(MY_COUNTRY))} too</span> ') if mine else ""
+    now = current.get(f["id"], set())
+    pills = []
+    for c in WATCH_COUNTRIES:
+        if c in now:
+            label = f"✓ {country(c)}" + (" · new today" if c in countries_today else "")
+            style = f"background:{ACCENT};color:{INK};border:1px solid {ACCENT}"
+        else:
+            label = f"✗ Not in {country(c)}"
+            style = f"background:#fff;color:{MUTED};border:1px solid {LINE}"
+        pills.append(f'<span style="{style};border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;'
+                     f'display:inline-block;margin:0 6px 6px 0">{e(label)}</span>')
+    flag = "".join(pills) + "<br>"
+    rank = {c: i for i, c in enumerate(MAJOR)}
+    others = sorted((c for c in now if c not in WATCH_COUNTRIES), key=lambda c: (rank.get(c, 999), country(c)))
+    shown_c = others[:SHOW_COUNTRIES]
+    avail_txt = ", ".join(e(country(c)) for c in shown_c)
+    if len(others) > SHOW_COUNTRIES:
+        avail_txt += f' <span style="color:{MUTED}">and {len(others) - SHOW_COUNTRIES} more</span>'
     details = "".join(
         f'<tr><td style="color:{MUTED};padding:1px 10px 1px 0;white-space:nowrap;vertical-align:top">{k}</td><td style="padding:1px 0">{v}</td></tr>'
         for k, v in [("Genre", e(genres)), ("Produced in", e(prod)), ("Languages", e(langs)),
-                     ("Cast", e(", ".join(f.get("cast", [])[:5])))] if v)
+                     ("Cast", e(", ".join(f.get("cast", [])[:5]))), ("Available in", avail_txt)] if v)
     return f'''
 <tr><td style="padding:0 0 14px">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{CARD};border:1px solid {LINE};border-radius:12px">
@@ -207,7 +223,6 @@ def film_card(f, countries_today, current, site_url):
      {flag}{title_block(f)}
      <div style="color:{MUTED};font-size:13.5px;margin:4px 0 6px">{meta}</div>
      <div style="margin:0 0 8px">{ratings(f)}</div>
-     <div style="font-size:13.5px;margin:0 0 8px">{f"Added today in: {today_txt}" if today_txt else "Arrived on MUBI today"}<span style="color:{MUTED}"> · now on MUBI in {n_now} {"country" if n_now == 1 else "countries"}</span></div>
      {f'<div style="margin:0 0 8px;color:#333">{e(syn)}</div>' if syn else ""}
      <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 10px">{details}</table>
      <div>{links(f, site_url)}</div>
