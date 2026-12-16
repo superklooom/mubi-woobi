@@ -15,14 +15,15 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: mubi-update
-  cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    concurrency:
+      group: mubi-update
+      cancel-in-progress: false
+    outputs:
+      collected: ${{ steps.collect.outputs.collected }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_first.outputs.page_url }}
@@ -34,16 +35,24 @@ jobs:
           python-version: "3.12"
 
       - name: Collect
+        id: collect
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
         run: |
+          last_run() { python -c "import json;print(json.load(open('data/state.json')).get('last_run_date',''))" 2>/dev/null || true; }
+          BEFORE=$(last_run)
           if [ "${{ github.event_name }}" = "schedule" ]; then
             python collector/collect.py --scheduled
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python collector/collect.py
           else
             python collector/collect.py --export-only
+          fi
+          # did this run collect today's catalogue for the first time? then the recap job follows
+          TODAY=$(TZ=Europe/Copenhagen date +%F)
+          if [ "${{ github.event_name }}" != "push" ] && [ "$(last_run)" = "$TODAY" ] && [ "$BEFORE" != "$TODAY" ]; then
+            echo "collected=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-node@v4
@@ -92,3 +101,50 @@ jobs:
       - id: deploy
         if: steps.deploy_first.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+  # Right after the day's collection: wait until 10:00 Copenhagen and send the recap (only if there is news).
+  # This doesn't depend on GitHub waking the e-mail workflow on time; that hourly workflow stays as a backup.
+  recap:
+    needs: update
+    if: needs.update.outputs.collected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    concurrency:
+      group: mubi-recap
+      cancel-in-progress: false
+    steps:
+      - name: Wait until 10:00 Copenhagen
+        run: |
+          NOW=$(TZ=Europe/Copenhagen date +%s)
+          TEN=$(TZ=Europe/Copenhagen date -d "$(TZ=Europe/Copenhagen date +%F) 10:00" +%s)
+          if [ "$NOW" -lt "$TEN" ]; then echo "sleeping $(( (TEN-NOW)/60 )) min"; sleep $(( TEN - NOW + 30 )); fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send recap
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          pip install --quiet babel
+          python collector/recap.py --scheduled
+
+      - name: Remember what was sent
+        run: |
+          git config user.name "mubi-explorer-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/email_state.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Recap sent $(TZ=Europe/Copenhagen date +%F)"
+            git pull --rebase -q && git push
+          fi
