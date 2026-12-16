@@ -30,8 +30,8 @@ SEND_HOUR = 10
 MY_COUNTRY = os.environ.get("MY_COUNTRY", "DK")
 MAX_NEW = 40
 WATCH_COUNTRIES = ["DK", "IL"]           # shown at the top of every film: available here or not
-MAJOR = ["US", "GB", "DE", "FR", "IT", "ES", "CA", "AU", "NL", "SE", "JP", "BR", "MX", "IN", "TR", "IE", "BE", "AT",
-         "CH", "NO", "FI", "PL", "PT", "NZ", "AR", "KR", "SG", "ZA", "GR", "CZ"]   # order for the "available in" list
+MAJOR = ["GB", "US", "DE", "TR", "CA", "JP", "FR", "ES",          # the main ones, in this order
+         "IT", "AU", "NL", "SE", "BR", "MX", "IN", "IE", "BE", "AT", "CH", "NO", "FI", "PL", "PT", "NZ", "AR", "KR"]
 SHOW_COUNTRIES = 6
 IMG = "https://image.tmdb.org/t/p/"
 
