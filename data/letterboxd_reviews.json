@@ -39,6 +39,19 @@
    "watched": "2026-11-18",
    "year": "2026"
   },
+  "letterboxd-review-1631711298": {
+   "film": "Avengers: Doomsday",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/avengers-doomsday/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "DOMMEDAG JUL\n\nJulemåneden byder på en af biografhistoriens største premieredage. Af uvisse årsager har Warner og Disney valgt at lade Avengers: Doomsday og Dune: Del 3 konkurrere om publikums gunst i den samme uge op til juleferien. En slags 2026-pendant til den store Barbenheimer-succes, der satte biograferne på den anden ende for tre år siden.\n\nMen hvor Barbie og Oppenheimer var to relativt originale satsninger, der skabte en uventet synergieffekt og løftede hinanden til kulturelle fænomener, er der ikke noget som helst satset ved Dunesday. Der er i stedet tale om pengemaskiner, der med sikkerhed kommer til at indspille for milliarder – to efterfølgere til nogle af tidens største kommercielle filmfranchises: www.weekendavisen.dk/kultur/dommedag-jul",
+   "tmdb_id": 1003596,
+   "user": "lassewjensen",
+   "watched": "2026-12-15",
+   "year": "2026"
+  },
   "letterboxd-watch-1586339629": {
    "film": "The Chase",
    "liked": true,
@@ -675,11 +688,37 @@
    "user": "lassewjensen",
    "watched": "2026-12-15",
    "year": "2026"
+  },
+  "letterboxd-watch-1633474101": {
+   "film": "Woman Unknown",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/woman-unknown/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 1511780,
+   "user": "lassewjensen",
+   "watched": "2026-12-16",
+   "year": "2026"
+  },
+  "letterboxd-watch-1634149038": {
+   "film": "La Jetée",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/la-jetee/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 662,
+   "user": "lassewjensen",
+   "watched": "2026-12-16",
+   "year": "1962"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-16",
+   "checked": "2026-12-17",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
