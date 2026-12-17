@@ -5,7 +5,12 @@ on:
     # GitHub often delays or drops scheduled runs, especially on the hour. So the workflow wakes every hour
     # (at :17) and the script collects only once a day, on the first wake-up from 06:00 Copenhagen time.
     - cron: "17 * * * *"
-  workflow_dispatch:        # "Run workflow" button, for a manual update
+  workflow_dispatch:        # "Run workflow" button, and the daily 06:05 call from cron-job.org
+    inputs:
+      scheduled:
+        description: "Daily trigger: collect only if today's update hasn't run yet"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["docs/**", "collector/**"]   # site/code change -> redeploy without collecting
@@ -42,7 +47,7 @@ jobs:
         run: |
           last_run() { python -c "import json;print(json.load(open('data/state.json')).get('last_run_date',''))" 2>/dev/null || true; }
           BEFORE=$(last_run)
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.scheduled }}" = "true" ]; then
             python collector/collect.py --scheduled
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python collector/collect.py
