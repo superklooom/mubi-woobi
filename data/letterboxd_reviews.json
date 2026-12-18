@@ -714,11 +714,37 @@
    "user": "lassewjensen",
    "watched": "2026-12-16",
    "year": "1962"
+  },
+  "letterboxd-watch-1635080771": {
+   "film": "Girl Beast",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/girl-beast/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 1520077,
+   "user": "lassewjensen",
+   "watched": "2026-12-17",
+   "year": "2027"
+  },
+  "letterboxd-watch-1635918989": {
+   "film": "The Confessions of Winifred Wagner",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/the-confessions-of-winifred-wagner/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 285929,
+   "user": "lassewjensen",
+   "watched": "2026-12-17",
+   "year": "1975"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }

@@ -1,12 +1,12 @@
 {
- "fetched": "2026-12-17",
+ "fetched": "2026-12-18",
  "source": "https://mubimap.com/coming-soon-to-mubi/",
  "films": [
   {
    "title": "Two Seasons, Two Strangers",
    "year": 2025,
    "director": "Sho Miyake",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "url": "https://mubimap.com/film/two-seasons-two-strangers/",
    "tmdb_id": 1462735
   },
@@ -169,6 +169,14 @@
    "date": "2027-01-08",
    "url": "https://mubimap.com/film/la-bola-negra/",
    "tmdb_id": 1422041
+  },
+  {
+   "title": "David Lynch: The Art Life",
+   "year": 2016,
+   "director": "Olivia Neergaard-Holm, Jon Nguyen",
+   "date": "2027-01-16",
+   "url": "https://mubimap.com/film/david-lynch-the-art-life/",
+   "tmdb_id": 413765
   },
   {
    "title": "Minotaur",

@@ -1,7 +1,39 @@
 {
- "fetched": "2026-12-17",
+ "fetched": "2026-12-18",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "The Great Dictator",
+   "year": 1940,
+   "director": "Charlie Chaplin",
+   "date": "2026-12-17",
+   "url": "https://mubimap.com/film/the-great-dictator/",
+   "tmdb_id": 914
+  },
+  {
+   "title": "Modern Times",
+   "year": 1936,
+   "director": "Charlie Chaplin",
+   "date": "2026-12-17",
+   "url": "https://mubimap.com/film/modern-times/",
+   "tmdb_id": 3082
+  },
+  {
+   "title": "Limelight",
+   "year": 1952,
+   "director": "Charlie Chaplin",
+   "date": "2026-12-17",
+   "url": "https://mubimap.com/film/limelight/",
+   "tmdb_id": 28971
+  },
+  {
+   "title": "City Lights",
+   "year": 1931,
+   "director": "Charlie Chaplin",
+   "date": "2026-12-17",
+   "url": "https://mubimap.com/film/city-lights/",
+   "tmdb_id": 901
+  },
   {
    "title": "The Witch",
    "year": 2015,
