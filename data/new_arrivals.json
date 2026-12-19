@@ -1,7 +1,39 @@
 {
- "fetched": "2026-12-18",
+ "fetched": "2026-12-19",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "Two Seasons, Two Strangers",
+   "year": 2025,
+   "director": "Sho Miyake",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/two-seasons-two-strangers/",
+   "tmdb_id": 1462735
+  },
+  {
+   "title": "Incendies",
+   "year": 2010,
+   "director": "Denis Villeneuve",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/incendies/",
+   "tmdb_id": 46738
+  },
+  {
+   "title": "Ida",
+   "year": 2013,
+   "director": "Paweł Pawlikowski",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/ida/",
+   "tmdb_id": 209274
+  },
+  {
+   "title": "Cold War",
+   "year": 2018,
+   "director": "Paweł Pawlikowski",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/cold-war/",
+   "tmdb_id": 440298
+  },
   {
    "title": "The Great Dictator",
    "year": 1940,
