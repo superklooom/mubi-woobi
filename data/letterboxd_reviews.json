@@ -740,11 +740,24 @@
    "user": "lassewjensen",
    "watched": "2026-12-17",
    "year": "1975"
+  },
+  "letterboxd-watch-1639390256": {
+   "film": "Digger",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/digger-2026/2/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 1248832,
+   "user": "lassewjensen",
+   "watched": "2026-12-19",
+   "year": "2026"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }

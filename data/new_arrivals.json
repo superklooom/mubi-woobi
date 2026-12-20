@@ -1,7 +1,47 @@
 {
- "fetched": "2026-12-19",
+ "fetched": "2026-12-20",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "Uncle Boonmee Who Can Recall His Past Lives",
+   "year": 2010,
+   "director": "Apichatpong Weerasethakul",
+   "date": "2026-12-19",
+   "url": "https://mubimap.com/film/uncle-boonmee-who-can-recall-his-past-lives/",
+   "tmdb_id": 38368
+  },
+  {
+   "title": "Terror, Sisters!",
+   "year": 2019,
+   "director": "Alexis Langlois",
+   "date": "2026-12-19",
+   "url": "https://mubimap.com/film/terror-sisters/",
+   "tmdb_id": 651510
+  },
+  {
+   "title": "Ramen Shop",
+   "year": 2018,
+   "director": "Eric Khoo",
+   "date": "2026-12-19",
+   "url": "https://mubimap.com/film/ramen-shop/",
+   "tmdb_id": 500890
+  },
+  {
+   "title": "Phases of Matter",
+   "year": 2020,
+   "director": "Deniz Tortum",
+   "date": "2026-12-19",
+   "url": "https://mubimap.com/film/phases-of-matter/",
+   "tmdb_id": 664691
+  },
+  {
+   "title": "Anatolian Trip",
+   "year": 2018,
+   "director": "Deniz Tortum, Can Eskinazi",
+   "date": "2026-12-19",
+   "url": "https://mubimap.com/film/anatolian-trip/",
+   "tmdb_id": 584473
+  },
   {
    "title": "Two Seasons, Two Strangers",
    "year": 2025,
@@ -27,12 +67,44 @@
    "tmdb_id": 209274
   },
   {
+   "title": "Green Vinyl",
+   "year": 2005,
+   "director": "Kleber Mendonça Filho",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/green-vinyl/",
+   "tmdb_id": 172513
+  },
+  {
+   "title": "Friday Night Saturday Morning",
+   "year": 2006,
+   "director": "Kleber Mendonça Filho",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/friday-night-saturday-morning/",
+   "tmdb_id": 236886
+  },
+  {
+   "title": "Eletrodoméstica",
+   "year": 2005,
+   "director": "Kleber Mendonça Filho",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/eletrodom-stica/",
+   "tmdb_id": 236881
+  },
+  {
    "title": "Cold War",
    "year": 2018,
    "director": "Paweł Pawlikowski",
    "date": "2026-12-18",
    "url": "https://mubimap.com/film/cold-war/",
    "tmdb_id": 440298
+  },
+  {
+   "title": "Cold Tropics",
+   "year": 2009,
+   "director": "Kleber Mendonça Filho",
+   "date": "2026-12-18",
+   "url": "https://mubimap.com/film/cold-tropics/",
+   "tmdb_id": 181539
   },
   {
    "title": "The Great Dictator",
