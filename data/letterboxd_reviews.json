@@ -753,11 +753,37 @@
    "user": "lassewjensen",
    "watched": "2026-12-19",
    "year": "2026"
+  },
+  "letterboxd-watch-1641273857": {
+   "film": "Love Birds",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/love-birds-2017/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 465092,
+   "user": "lassewjensen",
+   "watched": "2026-12-20",
+   "year": "2017"
+  },
+  "letterboxd-watch-1642222280": {
+   "film": "Obsession",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/obsession-1976/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 4780,
+   "user": "lassewjensen",
+   "watched": "2026-12-20",
+   "year": "1976"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-20",
+   "checked": "2026-12-21",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
