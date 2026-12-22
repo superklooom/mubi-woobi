@@ -1,14 +1,38 @@
 {
- "fetched": "2026-12-21",
+ "fetched": "2026-12-22",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "The Box",
+   "year": 2021,
+   "director": "Lorenzo Vigas",
+   "date": "2026-12-21",
+   "url": "https://mubimap.com/film/the-box/",
+   "tmdb_id": 617246
+  },
   {
    "title": "Uncle Boonmee Who Can Recall His Past Lives",
    "year": 2010,
    "director": "Apichatpong Weerasethakul",
-   "date": "2026-12-19",
+   "date": "2026-12-20",
    "url": "https://mubimap.com/film/uncle-boonmee-who-can-recall-his-past-lives/",
    "tmdb_id": 38368
+  },
+  {
+   "title": "The Year of the Everlasting Storm",
+   "year": 2021,
+   "director": "Apichatpong Weerasethakul, David Lowery",
+   "date": "2026-12-20",
+   "url": "https://mubimap.com/film/the-year-of-the-everlasting-storm/",
+   "tmdb_id": 832189
+  },
+  {
+   "title": "The Mechanics of Fluids",
+   "year": 2022,
+   "director": "Gala Hernández López",
+   "date": "2026-12-20",
+   "url": "https://mubimap.com/film/the-mechanics-of-fluids/",
+   "tmdb_id": 1043361
   },
   {
    "title": "Terror, Sisters!",
@@ -281,14 +305,6 @@
    "date": "2026-12-04",
    "url": "https://mubimap.com/film/benediction/",
    "tmdb_id": 399178
-  },
-  {
-   "title": "The Box",
-   "year": 2021,
-   "director": "Lorenzo Vigas",
-   "date": "2026-12-03",
-   "url": "https://mubimap.com/film/the-box/",
-   "tmdb_id": 617246
   },
   {
    "title": "Parasite",
