@@ -52,6 +52,19 @@
    "watched": "2026-12-15",
    "year": "2026"
   },
+  "letterboxd-review-1646979629": {
+   "film": "The Judge",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/the-judge-2005/",
+   "rating": 2.0,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "King Peter Gantzler. Så stor en skam, at han er dansker; fransk eller tysk film ville have skænket ham en hall of fame-karriere.",
+   "tmdb_id": 15839,
+   "user": "lassewjensen",
+   "watched": "2026-12-22",
+   "year": "2005"
+  },
   "letterboxd-watch-1586339629": {
    "film": "The Chase",
    "liked": true,
@@ -792,11 +805,24 @@
    "user": "lassewjensen",
    "watched": "2026-12-21",
    "year": "2010"
+  },
+  "letterboxd-watch-1646463596": {
+   "film": "People Get Eaten",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/people-get-eaten/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 327474,
+   "user": "lassewjensen",
+   "watched": "2026-12-22",
+   "year": "2015"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-22",
+   "checked": "2026-12-23",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
