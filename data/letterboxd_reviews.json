@@ -65,6 +65,19 @@
    "watched": "2026-12-22",
    "year": "2005"
   },
+  "letterboxd-review-1648551530": {
+   "film": "Never Again a Tomorrow",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/never-again-a-tomorrow/",
+   "rating": 4.0,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "Et sjældent eksempel på ægte late style i dansk film. Og en af de mere high concept produktioner herhjemme de senere år. Clausen spiller en berømt kunstmaler, der dør, og Bodil Jørgensen spiller en engel, der tager hans genfærd med rundt for at observere, hvordan hans nærmeste reagerer på hans bortgang.\n\nDer er noget generøst ved, at Clausen - en af de mest hovedrolleindehavende instruktører i dansk film - bare lukker røven og overlader scenen fuldkommen til de andre skuespillere. Et sammenrend af Clausen-regulars, en overraskende (god!) Britt Bendixen og decideret fremragende Marijana Jankovic og Nicolas Bro i de bærende roller. Kamera og klipning er barberet ned til et absolut minimum af ekspressivitet, hvilket gør, at man lige nøjagtig er i stand til at absorbere Clausens sentimentalitet, særligt klimakset med Larsen, der synger \"Om lidt\" lige inden rulleteksterne.\n\nDet hele farves naturligvis af, at det her rent faktisk blev Clausens sidste værk. En af de få \"final films\" i dansk film.",
+   "tmdb_id": 459567,
+   "user": "lassewjensen",
+   "watched": "2026-12-23",
+   "year": "2017"
+  },
   "letterboxd-watch-1586339629": {
    "film": "The Chase",
    "liked": true,
@@ -822,7 +835,7 @@
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-23",
+   "checked": "2026-12-24",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
