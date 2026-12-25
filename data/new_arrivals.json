@@ -1,7 +1,31 @@
 {
- "fetched": "2026-12-24",
+ "fetched": "2026-12-25",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "Sweetie",
+   "year": 1989,
+   "director": "Jane Campion",
+   "date": "2026-12-24",
+   "url": "https://mubimap.com/film/sweetie/",
+   "tmdb_id": 65015
+  },
+  {
+   "title": "C'mon C'mon",
+   "year": 2021,
+   "director": "Mike Mills",
+   "date": "2026-12-24",
+   "url": "https://mubimap.com/film/c-mon-c-mon/",
+   "tmdb_id": 632617
+  },
+  {
+   "title": "A Trip to the Moon",
+   "year": 1902,
+   "director": "Georges Méliès",
+   "date": "2026-12-24",
+   "url": "https://mubimap.com/film/a-trip-to-the-moon/",
+   "tmdb_id": 775
+  },
   {
    "title": "Christmas Eve in Miller’s Point",
    "year": 2024,
@@ -489,14 +513,6 @@
    "date": "2026-11-30",
    "url": "https://mubimap.com/film/chess-of-the-wind/",
    "tmdb_id": 194088
-  },
-  {
-   "title": "A Trip to the Moon",
-   "year": 1902,
-   "director": "Georges Méliès",
-   "date": "2026-11-30",
-   "url": "https://mubimap.com/film/a-trip-to-the-moon/",
-   "tmdb_id": 775
   },
   {
    "title": "A River Called Titas",
