@@ -78,6 +78,19 @@
    "watched": "2026-12-23",
    "year": "2017"
   },
+  "letterboxd-review-1653226851": {
+   "film": "Burning Hearts",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/burning-hearts-1986/",
+   "rating": 4.5,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "En film, som solgte en halv million biografbilletter i 1986, og som fremstår som en blanding af Fassbinder, Simone Barbès ou la vertu og Mike Leighs Naked. En af de få danske film, hvor man som det allerførste må fremhæve den eminente lyssætning, der får det slummede 80er-København til at se ægte larger than life ud. Og dermed også en af de alt for få danske film, der virkelig udnytter København som kulisse og giver et indtryk af, hvordan det må have været at leve i byen under en specifik historisk epoke. Kirsten Lehfeldt leverer en hovedrollepræstation på Hanna Schygulla-niveau.\n\nSidste replik inden det vidunderlige afsluttende kranskud: \"Jeg skal i hvert fald først lige hente nogle smøger!\"",
+   "tmdb_id": 197958,
+   "user": "lassewjensen",
+   "watched": "2026-12-25",
+   "year": "1986"
+  },
   "letterboxd-watch-1586339629": {
    "film": "The Chase",
    "liked": true,
@@ -883,11 +896,50 @@
    "user": "lassewjensen",
    "watched": "2026-12-24",
    "year": "2026"
+  },
+  "letterboxd-watch-1652791099": {
+   "film": "Fish Out of Water",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/fish-out-of-water-1993/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 57262,
+   "user": "lassewjensen",
+   "watched": "2026-12-25",
+   "year": "1993"
+  },
+  "letterboxd-watch-1653617561": {
+   "film": "How to Get Rid of the Others",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/how-to-get-rid-of-the-others/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 15959,
+   "user": "lassewjensen",
+   "watched": "2026-12-25",
+   "year": "2007"
+  },
+  "letterboxd-watch-1654089552": {
+   "film": "Adult Supervision",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/adult-supervision/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 1461432,
+   "user": "lassewjensen",
+   "watched": "2026-12-25",
+   "year": "2026"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-25",
+   "checked": "2026-12-26",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }

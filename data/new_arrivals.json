@@ -1,7 +1,23 @@
 {
- "fetched": "2026-12-25",
+ "fetched": "2026-12-26",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "Fatherland",
+   "year": 2026,
+   "director": "Paweł Pawlikowski",
+   "date": "2026-12-25",
+   "url": "https://mubimap.com/film/fatherland/",
+   "tmdb_id": 1437696
+  },
+  {
+   "title": "A Bigger Splash",
+   "year": 1973,
+   "director": "Jack Hazan",
+   "date": "2026-12-25",
+   "url": "https://mubimap.com/film/a-bigger-splash-1973/",
+   "tmdb_id": 142195
+  },
   {
    "title": "Sweetie",
    "year": 1989,
