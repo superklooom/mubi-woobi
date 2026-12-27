@@ -935,11 +935,37 @@
    "user": "lassewjensen",
    "watched": "2026-12-25",
    "year": "2026"
+  },
+  "letterboxd-watch-1655666728": {
+   "film": "Ladies on the Rocks",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/ladies-on-the-rocks/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 460281,
+   "user": "lassewjensen",
+   "watched": "2026-12-26",
+   "year": "1983"
+  },
+  "letterboxd-watch-1656663656": {
+   "film": "Halalabad Blues",
+   "liked": false,
+   "link": "https://letterboxd.com/lassewjensen/film/halalabad-blues/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 221476,
+   "user": "lassewjensen",
+   "watched": "2026-12-26",
+   "year": "2002"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-26",
+   "checked": "2026-12-27",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
