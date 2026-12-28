@@ -961,11 +961,37 @@
    "user": "lassewjensen",
    "watched": "2026-12-26",
    "year": "2002"
+  },
+  "letterboxd-watch-1659127549": {
+   "film": "A Couch in New York",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/a-couch-in-new-york/2/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 47434,
+   "user": "lassewjensen",
+   "watched": "2026-12-27",
+   "year": "1996"
+  },
+  "letterboxd-watch-1659639531": {
+   "film": "Nowhere to Lay My Eyes",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/nowhere-to-lay-my-eyes/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 1728590,
+   "user": "lassewjensen",
+   "watched": "2026-12-27",
+   "year": "2026"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-28",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
