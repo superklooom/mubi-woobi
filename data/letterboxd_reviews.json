@@ -987,11 +987,24 @@
    "user": "lassewjensen",
    "watched": "2026-12-27",
    "year": "2026"
+  },
+  "letterboxd-watch-1662382238": {
+   "film": "All of a Sudden",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/all-of-a-sudden-2026/1/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 1476614,
+   "user": "lassewjensen",
+   "watched": "2026-12-28",
+   "year": "2026"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
