@@ -1026,11 +1026,24 @@
    "user": "lassewjensen",
    "watched": "2026-12-29",
    "year": "2026"
+  },
+  "letterboxd-watch-1667465677": {
+   "film": "Million Dollar Baby",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/million-dollar-baby/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 70,
+   "user": "lassewjensen",
+   "watched": "2026-12-30",
+   "year": "2004"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }
