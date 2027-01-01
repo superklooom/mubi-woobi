@@ -1039,11 +1039,24 @@
    "user": "lassewjensen",
    "watched": "2026-12-30",
    "year": "2004"
+  },
+  "letterboxd-watch-1668866935": {
+   "film": "The Beguiled",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/the-beguiled/",
+   "rating": null,
+   "rewatch": false,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 31906,
+   "user": "lassewjensen",
+   "watched": "2026-12-31",
+   "year": "1971"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2026-12-31",
+   "checked": "2027-01-01",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }

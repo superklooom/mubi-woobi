@@ -1,31 +1,7 @@
 {
- "fetched": "2026-12-31",
+ "fetched": "2027-01-01",
  "source": "https://mubimap.com/coming-soon-to-mubi/",
  "films": [
-  {
-   "title": "Michael",
-   "year": 2011,
-   "director": "Markus Schleinzer",
-   "date": "2026-12-31",
-   "url": "https://mubimap.com/film/michael/",
-   "tmdb_id": 78604
-  },
-  {
-   "title": "Greek Pete",
-   "year": 2009,
-   "director": "Andrew Haigh",
-   "date": "2026-12-31",
-   "url": "https://mubimap.com/film/greek-pete/",
-   "tmdb_id": 44358
-  },
-  {
-   "title": "The Seventh Continent",
-   "year": 1989,
-   "director": "Michael Haneke",
-   "date": "2026-12-31",
-   "url": "https://mubimap.com/film/the-seventh-continent/",
-   "tmdb_id": 32761
-  },
   {
    "title": "Kaili Blues",
    "year": 2015,

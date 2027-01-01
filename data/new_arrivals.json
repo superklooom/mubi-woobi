@@ -1,7 +1,79 @@
 {
- "fetched": "2026-12-31",
+ "fetched": "2027-01-01",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "The Seventh Continent",
+   "year": 1989,
+   "director": "Michael Haneke",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/the-seventh-continent/",
+   "tmdb_id": 32761
+  },
+  {
+   "title": "Terror, Sisters!",
+   "year": 2019,
+   "director": "Alexis Langlois",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/terror-sisters/",
+   "tmdb_id": 651510
+  },
+  {
+   "title": "Saint Frances",
+   "year": 2019,
+   "director": "Alex Thompson",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/saint-frances/",
+   "tmdb_id": 576005
+  },
+  {
+   "title": "Michael",
+   "year": 2011,
+   "director": "Markus Schleinzer",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/michael/",
+   "tmdb_id": 78604
+  },
+  {
+   "title": "Hope",
+   "year": 2026,
+   "director": "Na Hong-jin",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/hope/",
+   "tmdb_id": 1058424
+  },
+  {
+   "title": "Greek Pete",
+   "year": 2009,
+   "director": "Andrew Haigh",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/greek-pete/",
+   "tmdb_id": 44358
+  },
+  {
+   "title": "Fists in the Pocket",
+   "year": 1965,
+   "director": "Marco Bellocchio",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/fists-in-the-pocket/",
+   "tmdb_id": 46591
+  },
+  {
+   "title": "13 Tzameti",
+   "year": 2005,
+   "director": "Géla Babluani",
+   "date": "2026-12-31",
+   "url": "https://mubimap.com/film/13-tzameti/",
+   "tmdb_id": 6077
+  },
+  {
+   "title": "Hannah Takes the Stairs",
+   "year": 2007,
+   "director": "Joe Swanberg",
+   "date": "2026-12-30",
+   "url": "https://mubimap.com/film/hannah-takes-the-stairs/",
+   "tmdb_id": 5761
+  },
   {
    "title": "Fatherland",
    "year": 2026,
@@ -89,14 +161,6 @@
    "date": "2026-12-20",
    "url": "https://mubimap.com/film/the-mechanics-of-fluids/",
    "tmdb_id": 1043361
-  },
-  {
-   "title": "Terror, Sisters!",
-   "year": 2019,
-   "director": "Alexis Langlois",
-   "date": "2026-12-19",
-   "url": "https://mubimap.com/film/terror-sisters/",
-   "tmdb_id": 651510
   },
   {
    "title": "Ramen Shop",
@@ -537,14 +601,6 @@
    "date": "2026-11-30",
    "url": "https://mubimap.com/film/a-river-called-titas/",
    "tmdb_id": 93164
-  },
-  {
-   "title": "13 Tzameti",
-   "year": 2005,
-   "director": "Géla Babluani",
-   "date": "2026-11-30",
-   "url": "https://mubimap.com/film/13-tzameti/",
-   "tmdb_id": 6077
   },
   {
    "title": "Taxi moto",
