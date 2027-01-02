@@ -1052,11 +1052,37 @@
    "user": "lassewjensen",
    "watched": "2026-12-31",
    "year": "1971"
+  },
+  "letterboxd-watch-1671364780": {
+   "film": "Invictus",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/invictus/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 22954,
+   "user": "lassewjensen",
+   "watched": "2027-01-01",
+   "year": "2009"
+  },
+  "letterboxd-watch-1672275315": {
+   "film": "Hereafter",
+   "liked": true,
+   "link": "https://letterboxd.com/lassewjensen/film/hereafter/1/",
+   "rating": null,
+   "rewatch": true,
+   "spoiler": false,
+   "text": "",
+   "tmdb_id": 44603,
+   "user": "lassewjensen",
+   "watched": "2027-01-01",
+   "year": "2010"
   }
  },
  "members": {
   "lassewjensen": {
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "name": "Lasse Winther Jensen",
    "url": "https://letterboxd.com/lassewjensen/"
   }

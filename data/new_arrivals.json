@@ -1,7 +1,143 @@
 {
- "fetched": "2027-01-01",
+ "fetched": "2027-01-02",
  "source": "https://mubimap.com/new-on-mubi/",
  "films": [
+  {
+   "title": "The Return",
+   "year": 2003,
+   "director": "Andrey Zvyagintsev",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/the-return/",
+   "tmdb_id": 11190
+  },
+  {
+   "title": "The Paperboy",
+   "year": 2012,
+   "director": "Lee Daniels",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/the-paperboy/",
+   "tmdb_id": 82390
+  },
+  {
+   "title": "The Neon Demon",
+   "year": 2016,
+   "director": "Nicolas Winding Refn",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/the-neon-demon/",
+   "tmdb_id": 301365
+  },
+  {
+   "title": "Sometimes I Think About Dying",
+   "year": 2023,
+   "director": "Rachel Lambert",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/sometimes-i-think-about-dying/",
+   "tmdb_id": 891933
+  },
+  {
+   "title": "Somersault",
+   "year": 2004,
+   "director": "Cate Shortland",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/somersault/",
+   "tmdb_id": 16605
+  },
+  {
+   "title": "Michael",
+   "year": 2011,
+   "director": "Markus Schleinzer",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/michael/",
+   "tmdb_id": 78604
+  },
+  {
+   "title": "Loveless",
+   "year": 2017,
+   "director": "Andrey Zvyagintsev",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/loveless/",
+   "tmdb_id": 429174
+  },
+  {
+   "title": "Leviathan",
+   "year": 2014,
+   "director": "Andrey Zvyagintsev",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/leviathan/",
+   "tmdb_id": 265180
+  },
+  {
+   "title": "Kaili Blues",
+   "year": 2015,
+   "director": "Bi Gan",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/kaili-blues/",
+   "tmdb_id": 362178
+  },
+  {
+   "title": "Green Room",
+   "year": 2015,
+   "director": "Jeremy Saulnier",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/green-room/",
+   "tmdb_id": 313922
+  },
+  {
+   "title": "Greek Pete",
+   "year": 2009,
+   "director": "Andrew Haigh",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/greek-pete/",
+   "tmdb_id": 44358
+  },
+  {
+   "title": "First Reformed",
+   "year": 2017,
+   "director": "Paul Schrader",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/first-reformed/",
+   "tmdb_id": 458737
+  },
+  {
+   "title": "Corpo celeste",
+   "year": 2011,
+   "director": "Alice Rohrwacher",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/corpo-celeste/",
+   "tmdb_id": 64835
+  },
+  {
+   "title": "Ashes of Time Redux",
+   "year": 2008,
+   "director": "Wong Kar Wai",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/ashes-of-time-redux/",
+   "tmdb_id": 1610150
+  },
+  {
+   "title": "Appropriate Behavior",
+   "year": 2014,
+   "director": "Desiree Akhavan",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/appropriate-behavior/",
+   "tmdb_id": 249916
+  },
+  {
+   "title": "Amélie",
+   "year": 2001,
+   "director": "Jean-Pierre Jeunet",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/am-lie/",
+   "tmdb_id": 194
+  },
+  {
+   "title": "2046",
+   "year": 2004,
+   "director": "Wong Kar Wai",
+   "date": "2027-01-01",
+   "url": "https://mubimap.com/film/2046/",
+   "tmdb_id": 844
+  },
   {
    "title": "The Seventh Continent",
    "year": 1989,
@@ -27,28 +163,12 @@
    "tmdb_id": 576005
   },
   {
-   "title": "Michael",
-   "year": 2011,
-   "director": "Markus Schleinzer",
-   "date": "2026-12-31",
-   "url": "https://mubimap.com/film/michael/",
-   "tmdb_id": 78604
-  },
-  {
    "title": "Hope",
    "year": 2026,
    "director": "Na Hong-jin",
    "date": "2026-12-31",
    "url": "https://mubimap.com/film/hope/",
    "tmdb_id": 1058424
-  },
-  {
-   "title": "Greek Pete",
-   "year": 2009,
-   "director": "Andrew Haigh",
-   "date": "2026-12-31",
-   "url": "https://mubimap.com/film/greek-pete/",
-   "tmdb_id": 44358
   },
   {
    "title": "Fists in the Pocket",

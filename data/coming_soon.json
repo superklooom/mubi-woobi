@@ -1,47 +1,7 @@
 {
- "fetched": "2027-01-01",
+ "fetched": "2027-01-02",
  "source": "https://mubimap.com/coming-soon-to-mubi/",
  "films": [
-  {
-   "title": "Kaili Blues",
-   "year": 2015,
-   "director": "Bi Gan",
-   "date": "2027-01-01",
-   "url": "https://mubimap.com/film/kaili-blues/",
-   "tmdb_id": 362178
-  },
-  {
-   "title": "Green Room",
-   "year": 2015,
-   "director": "Jeremy Saulnier",
-   "date": "2027-01-01",
-   "url": "https://mubimap.com/film/green-room/",
-   "tmdb_id": 313922
-  },
-  {
-   "title": "The Paperboy",
-   "year": 2012,
-   "director": "Lee Daniels",
-   "date": "2027-01-01",
-   "url": "https://mubimap.com/film/the-paperboy/",
-   "tmdb_id": 82390
-  },
-  {
-   "title": "Somersault",
-   "year": 2004,
-   "director": "Cate Shortland",
-   "date": "2027-01-01",
-   "url": "https://mubimap.com/film/somersault/",
-   "tmdb_id": 16605
-  },
-  {
-   "title": "The Return",
-   "year": 2003,
-   "director": "Andrey Zvyagintsev",
-   "date": "2027-01-01",
-   "url": "https://mubimap.com/film/the-return/",
-   "tmdb_id": 11190
-  },
   {
    "title": "Barbara Forever",
    "year": 2026,
@@ -97,22 +57,6 @@
    "date": "2027-01-07",
    "url": "https://mubimap.com/film/dyketactics/",
    "tmdb_id": 258907
-  },
-  {
-   "title": "La bola negra",
-   "year": 2026,
-   "director": "Javier Ambrossi, Javier Calvo",
-   "date": "2027-01-08",
-   "url": "https://mubimap.com/film/la-bola-negra/",
-   "tmdb_id": 1422041
-  },
-  {
-   "title": "David Lynch: The Art Life",
-   "year": 2016,
-   "director": "Olivia Neergaard-Holm, Jon Nguyen",
-   "date": "2027-01-16",
-   "url": "https://mubimap.com/film/david-lynch-the-art-life/",
-   "tmdb_id": 413765
   },
   {
    "title": "Minotaur",
